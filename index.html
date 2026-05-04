@@ -4,523 +4,319 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SSF Manual of Operations Generator</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
 <style>
-  :root {
-    --forest: #1d5c35;
-    --moss:   #3a7d4c;
-    --lime:   #7cbf6e;
-    --cream:  #f7f3ec;
-    --sand:   #ede5d4;
-    --brown:  #5c3d1e;
-    --gold:   #c8920a;
-    --dark:   #1a1a18;
-    --gray:   #6b6b65;
-    --lgray:  #f0ece4;
-    --white:  #ffffff;
-    --red:    #b03a2e;
-  }
+:root {
+  --forest: #1d5c35; --moss: #3a7d4c; --lime: #7cbf6e; --lime-light: #e8f5e2;
+  --cream: #f7f3ec; --sand: #ede5d4; --brown: #5c3d1e; --gold: #c8920a;
+  --gold-light: #fef6e4; --dark: #1a1a18; --gray: #6b6b65; --lgray: #f0ece4;
+  --white: #ffffff; --red: #b03a2e; --red-light: #fdf0ee;
+  --blue: #1e4d8c; --blue-light: #e8f0fc;
+  --radius: 12px; --shadow: 0 2px 16px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--dark); min-height: 100vh; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+/* HEADER */
+header { background: var(--forest); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+.header-inner { max-width: 860px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 14px; }
+.header-icon { width: 40px; height: 40px; background: var(--lime); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.header-text h1 { font-family: 'Lora', serif; font-size: 1.1rem; font-weight: 600; color: var(--white); }
+.header-text p { font-size: 0.72rem; color: var(--lime); margin-top: 1px; }
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--cream);
-    color: var(--dark);
-    min-height: 100vh;
-  }
+/* PROGRESS */
+.progress-wrap { background: var(--moss); padding: 8px 20px; }
+.progress-inner { max-width: 860px; margin: 0 auto; }
+.step-labels { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.step-label { font-size: 0.62rem; color: rgba(255,255,255,0.55); text-align: center; flex: 1; cursor: pointer; transition: color .2s; white-space: nowrap; overflow: hidden; }
+.step-label.active { color: #fff; font-weight: 700; }
+.step-label.done { color: var(--lime); }
+.progress-bar { height: 3px; background: rgba(255,255,255,0.18); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--lime); border-radius: 4px; transition: width .5s cubic-bezier(.4,0,.2,1); }
 
-  /* ── HEADER ── */
-  header {
-    background: var(--forest);
-    color: var(--white);
-    padding: 0;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
-  }
-  .header-inner {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .header-icon {
-    width: 42px; height: 42px;
-    background: var(--lime);
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; flex-shrink: 0;
-  }
-  .header-text h1 {
-    font-family: 'Instrument Serif', serif;
-    font-size: 1.25rem;
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    line-height: 1.2;
-  }
-  .header-text p {
-    font-size: 0.75rem;
-    color: var(--lime);
-    margin-top: 2px;
-  }
+/* MAIN */
+main { max-width: 860px; margin: 0 auto; padding: 28px 20px 80px; }
 
-  /* ── PROGRESS BAR ── */
-  .progress-wrap {
-    background: var(--moss);
-    padding: 10px 24px;
-  }
-  .progress-inner { max-width: 900px; margin: 0 auto; }
-  .step-labels {
-    display: flex; justify-content: space-between;
-    margin-bottom: 6px;
-  }
-  .step-label {
-    font-size: 0.65rem;
-    color: rgba(255,255,255,0.6);
-    text-align: center;
-    flex: 1;
-    transition: color 0.3s;
-    cursor: pointer;
-  }
-  .step-label.active { color: var(--white); font-weight: 600; }
-  .step-label.done   { color: var(--lime); }
-  .progress-bar {
-    height: 4px;
-    background: rgba(255,255,255,0.2);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: var(--lime);
-    border-radius: 4px;
-    transition: width 0.5s cubic-bezier(.4,0,.2,1);
-  }
+/* STEP */
+.step-panel { display: none; }
+.step-panel.active { display: block; animation: fadeUp .35s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
 
-  /* ── MAIN ── */
-  main { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; }
+.step-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px; }
+.step-badge { width: 48px; height: 48px; background: var(--forest); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.step-title h2 { font-family: 'Lora', serif; font-size: 1.55rem; font-weight: 600; color: var(--forest); line-height: 1.2; }
+.step-title p { font-size: 0.82rem; color: var(--gray); margin-top: 3px; font-style: italic; }
 
-  /* ── STEP PANELS ── */
-  .step-panel { display: none; }
-  .step-panel.active { display: block; animation: fadeUp 0.4s ease; }
+/* CARDS */
+.card { background: var(--white); border: 1px solid #ddd6c8; border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.card-title { font-size: 0.75rem; font-weight: 700; color: var(--moss); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1.5px solid var(--sand); display: flex; align-items: center; gap: 8px; }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+/* FORM */
+.form-grid { display: grid; gap: 14px; }
+.form-grid-2 { grid-template-columns: 1fr 1fr; }
+.form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+@media(max-width:580px) { .form-grid-2,.form-grid-3 { grid-template-columns:1fr; } }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 0.78rem; font-weight: 600; color: var(--forest); text-transform: uppercase; letter-spacing: .05em; }
+.field .hint { font-size: 0.72rem; color: var(--gray); font-style: italic; margin-top: -2px; }
+input[type=text],input[type=number],select,textarea { font-family: 'DM Sans',sans-serif; font-size: 0.9rem; padding: 9px 12px; border: 1.5px solid #d0c9bc; border-radius: 8px; background: var(--white); color: var(--dark); outline: none; transition: border-color .2s, box-shadow .2s; width: 100%; }
+input:focus,select:focus,textarea:focus { border-color: var(--moss); box-shadow: 0 0 0 3px rgba(58,125,76,.1); }
+textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
 
-  .step-header {
-    display: flex; align-items: flex-start; gap: 16px;
-    margin-bottom: 28px;
-  }
-  .step-badge {
-    width: 52px; height: 52px; flex-shrink: 0;
-    background: var(--forest);
-    border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 26px;
-  }
-  .step-title h2 {
-    font-family: 'Instrument Serif', serif;
-    font-size: 1.75rem;
-    font-weight: 400;
-    color: var(--forest);
-    line-height: 1.2;
-  }
-  .step-title p {
-    font-size: 0.85rem;
-    color: var(--gray);
-    margin-top: 4px;
-    font-style: italic;
-  }
+/* OFFICER CARD */
+.officer-card { background: var(--lgray); border-radius: 10px; padding: 14px; margin-bottom: 10px; display: grid; grid-template-columns: 80px 1fr; gap: 14px; align-items: start; position: relative; }
+.photo-upload { width: 72px; height: 72px; border-radius: 50%; background: var(--sand); border: 2px dashed #bbb; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; position: relative; transition: border-color .2s; flex-shrink: 0; }
+.photo-upload:hover { border-color: var(--moss); }
+.photo-upload img { width: 100%; height: 100%; object-fit: cover; position: absolute; top:0; left:0; border-radius: 50%; }
+.photo-upload .photo-hint { font-size: 0.62rem; color: var(--gray); text-align: center; line-height: 1.3; z-index: 1; padding: 4px; }
+.photo-upload input[type=file] { display: none; }
+.officer-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+@media(max-width:580px) { .officer-card { grid-template-columns: 1fr; } .officer-fields { grid-template-columns: 1fr; } }
+.btn-remove-card { position: absolute; top: 8px; right: 8px; background: none; border: none; color: #bbb; cursor: pointer; font-size: 1.1rem; line-height:1; padding: 2px 6px; border-radius: 6px; transition: all .15s; }
+.btn-remove-card:hover { color: var(--red); background: var(--red-light); }
 
-  /* ── FORM ELEMENTS ── */
-  .form-grid { display: grid; gap: 18px; }
-  .form-grid-2 { grid-template-columns: 1fr 1fr; }
-  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+/* GUIDED CHOICES */
+.guided-section { margin-bottom: 12px; }
+.guided-label { font-size: 0.8rem; font-weight: 600; color: var(--forest); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.choice-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.choice-chip { display: flex; align-items: center; gap: 6px; background: var(--lgray); border: 1.5px solid #d0c9bc; border-radius: 20px; padding: 6px 13px; cursor: pointer; font-size: 0.82rem; transition: all .15s; user-select: none; white-space: nowrap; }
+.choice-chip:hover { border-color: var(--moss); background: var(--lime-light); }
+.choice-chip.selected { background: var(--forest); border-color: var(--forest); color: var(--white); }
+.choice-chip .chip-icon { font-size: 1rem; }
 
-  @media (max-width: 600px) {
-    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
-  }
+/* AI POLISH BUTTON */
+.ai-polish-wrap { margin-top: 8px; display: flex; align-items: center; gap: 10px; }
+.btn-ai-polish { background: linear-gradient(135deg, #1e4d8c, #2e6db4); color: var(--white); border: none; border-radius: 8px; padding: 7px 14px; font-family: 'DM Sans',sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .2s; }
+.btn-ai-polish:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-ai-polish:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+.ai-polishing { font-size: 0.78rem; color: var(--blue); font-style: italic; display: none; }
+.ai-polishing.visible { display: block; }
+.polished-badge { background: var(--blue-light); color: var(--blue); border: 1px solid #b3c8f0; border-radius: 6px; padding: 3px 8px; font-size: 0.72rem; font-weight: 600; display: none; }
+.polished-badge.visible { display: inline-block; }
 
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--forest);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  .field .hint {
-    font-size: 0.75rem;
-    color: var(--gray);
-    font-style: italic;
-    margin-top: -2px;
-  }
+/* DYNAMIC ROWS */
+.dyn-row { display: grid; gap: 6px; margin-bottom: 6px; align-items: center; }
+.dyn-row-3 { grid-template-columns: 2fr 2fr 1.5fr 32px; }
+.dyn-row-2 { grid-template-columns: 3fr 2fr 32px; }
+.dyn-row-prob { grid-template-columns: 32px 3fr 2fr 32px; }
+.prob-num { width: 32px; height: 32px; background: var(--forest); color: var(--white); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+.btn-remove { background: none; border: none; color: #bbb; cursor: pointer; font-size: 1.05rem; padding: 3px; border-radius: 5px; transition: all .15s; line-height: 1; }
+.btn-remove:hover { color: var(--red); background: var(--red-light); }
+.btn-add { background: none; border: 1.5px dashed var(--moss); color: var(--moss); font-family: 'DM Sans',sans-serif; font-size: 0.8rem; font-weight: 600; padding: 7px 14px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 5px; margin-top: 6px; transition: all .2s; }
+.btn-add:hover { background: var(--lime-light); }
 
-  input[type="text"], input[type="number"], select, textarea {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.92rem;
-    padding: 10px 14px;
-    border: 1.5px solid #d0c9bc;
-    border-radius: 8px;
-    background: var(--white);
-    color: var(--dark);
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    width: 100%;
-  }
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--moss);
-    box-shadow: 0 0 0 3px rgba(58,125,76,0.12);
-  }
-  textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+/* CHECK GRID */
+.check-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(185px,1fr)); gap: 7px; }
+.check-item { display: flex; align-items: center; gap: 9px; background: var(--lgray); border: 1.5px solid transparent; border-radius: 8px; padding: 9px 11px; cursor: pointer; transition: all .15s; user-select: none; }
+.check-item:hover { border-color: var(--moss); }
+.check-item.checked { background: var(--lime-light); border-color: var(--moss); }
+.check-item input { display: none; }
+.check-box { width: 16px; height: 16px; flex-shrink:0; border: 2px solid #bbb; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--white); transition: all .15s; }
+.check-item.checked .check-box { background: var(--moss); border-color: var(--moss); }
 
-  /* ── CARD SECTIONS ── */
-  .card {
-    background: var(--white);
-    border: 1px solid #ddd6c8;
-    border-radius: 14px;
-    padding: 22px;
-    margin-bottom: 18px;
-  }
-  .card-title {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--moss);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 1.5px solid var(--sand);
-  }
+/* LANGUAGE SELECTOR */
+.lang-selector { display: flex; gap: 10px; margin-bottom: 20px; }
+.lang-btn { flex: 1; padding: 12px 8px; border: 2px solid #d0c9bc; border-radius: 10px; background: var(--white); font-family: 'DM Sans',sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-align: center; transition: all .2s; color: var(--gray); }
+.lang-btn.active { border-color: var(--forest); background: var(--forest); color: var(--white); }
+.lang-btn .flag { font-size: 1.4rem; display: block; margin-bottom: 3px; }
 
-  /* ── OFFICER TABLE ── */
-  .officer-table { width: 100%; border-collapse: collapse; }
-  .officer-table th {
-    font-size: 0.75rem;
-    color: var(--gray);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 6px 8px;
-    background: var(--lgray);
-    text-align: left;
-  }
-  .officer-table td { padding: 4px 4px; }
-  .officer-table input {
-    padding: 7px 10px;
-    font-size: 0.88rem;
-    border-radius: 6px;
-  }
+/* NAV */
+.nav-wrap { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--sand); }
+.btn { font-family: 'DM Sans',sans-serif; font-size: 0.88rem; font-weight: 600; padding: 11px 24px; border-radius: 10px; cursor: pointer; border: none; transition: all .2s; display: flex; align-items: center; gap: 7px; }
+.btn-back { background: var(--white); color: var(--gray); border: 1.5px solid #d0c9bc; }
+.btn-back:hover { background: var(--sand); }
+.btn-next { background: var(--forest); color: var(--white); box-shadow: 0 3px 12px rgba(29,92,53,.25); }
+.btn-next:hover { background: var(--moss); transform: translateY(-1px); }
+.btn-generate { background: var(--gold); color: var(--white); box-shadow: 0 3px 16px rgba(200,146,10,.4); font-size: 0.95rem; padding: 13px 30px; }
+.btn-generate:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-generate:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 
-  /* ── EQUIPMENT TABLE ── */
-  .equip-row {
-    display: grid;
-    grid-template-columns: 2fr 2fr 1fr 36px;
-    gap: 6px;
-    margin-bottom: 6px;
-    align-items: center;
-  }
-  .equip-row input, .equip-row select { margin: 0; }
+/* REVIEW */
+.review-section { background: var(--white); border: 1px solid #ddd6c8; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.review-head { background: var(--forest); color: var(--white); padding: 9px 16px; font-size: 0.78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.review-body { padding: 14px 16px; font-size: 0.86rem; line-height: 1.65; }
+.review-kv { display: grid; grid-template-columns: 150px 1fr; gap: 3px 10px; margin-bottom: 3px; }
+.review-k { color: var(--gray); font-size: 0.8rem; }
+.review-v { font-weight: 500; }
 
-  /* ── INCOME/EXPENSE TABLE ── */
-  .fin-row {
-    display: grid;
-    grid-template-columns: 3fr 2fr 36px;
-    gap: 6px;
-    margin-bottom: 6px;
-    align-items: center;
-  }
+/* OUTPUT */
+#output-panel { display: none; margin-top: 28px; }
+#output-panel.visible { display: block; animation: fadeUp .4s ease; }
+.output-header { background: var(--forest); color: var(--white); border-radius: var(--radius) var(--radius) 0 0; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.output-header h3 { font-family: 'Lora',serif; font-size: 1.3rem; font-weight: 600; }
+.output-header p { font-size: 0.78rem; color: var(--lime); margin-top: 2px; }
+.lang-badge { background: var(--lime); color: var(--forest); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+.output-body { background: var(--white); border: 1px solid #ddd6c8; border-top: none; border-radius: 0 0 var(--radius) var(--radius); padding: 28px; min-height: 300px; line-height: 1.75; font-size: 0.91rem; }
+.output-body h1 { font-family:'Lora',serif; font-size:1.7rem; font-weight:600; color:var(--forest); margin:0 0 6px; border-bottom:2.5px solid var(--lime); padding-bottom:8px; }
+.output-body h2 { font-family:'Lora',serif; font-size:1.15rem; font-weight:600; color:var(--forest); margin:22px 0 8px; background:var(--lgray); padding:8px 14px; border-left:4px solid var(--moss); border-radius:0 6px 6px 0; }
+.output-body h3 { font-size:0.9rem; font-weight:700; color:var(--moss); margin:14px 0 5px; text-transform:uppercase; letter-spacing:.05em; }
+.output-body p { margin:0 0 10px; }
+.output-body ul,ol { padding-left:20px; margin-bottom:10px; }
+.output-body li { margin-bottom:3px; }
+.output-body table { width:100%; border-collapse:collapse; margin:12px 0; font-size:.86rem; }
+.output-body th { background:var(--forest); color:var(--white); padding:7px 12px; text-align:left; font-weight:600; }
+.output-body td { padding:6px 12px; border-bottom:1px solid var(--sand); }
+.output-body tr:nth-child(even) td { background:var(--lgray); }
+.output-body strong { color:var(--forest); }
+.output-body hr { border:none; border-top:1px solid var(--sand); margin:18px 0; }
+.output-actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+.btn-copy { background:var(--moss); color:var(--white); }
+.btn-copy:hover { background:var(--forest); }
+.btn-print { background:var(--white); color:var(--forest); border:1.5px solid var(--moss); }
+.btn-regen { background: var(--gold-light); color: var(--brown); border: 1.5px solid var(--gold); }
 
-  /* ── ADD ROW BUTTON ── */
-  .btn-add {
-    background: none;
-    border: 1.5px dashed var(--moss);
-    color: var(--moss);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.82rem;
-    font-weight: 600;
-    padding: 8px 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex; align-items: center; gap: 6px;
-    margin-top: 8px;
-    transition: all 0.2s;
-  }
-  .btn-add:hover { background: rgba(58,125,76,0.08); }
+/* LOADING */
+.loading-wrap { display:none; text-align:center; padding:48px 20px; }
+.loading-wrap.visible { display:block; }
+.spinner { width:50px; height:50px; border:4px solid var(--sand); border-top-color:var(--moss); border-radius:50%; margin:0 auto 18px; animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-wrap p { color:var(--gray); }
+.loading-step { font-size:.8rem; color:var(--moss); margin-top:6px; font-style:italic; }
 
-  .btn-remove {
-    background: none;
-    border: none;
-    color: var(--red);
-    cursor: pointer;
-    font-size: 1.1rem;
-    padding: 4px;
-    border-radius: 6px;
-    transition: background 0.15s;
-    line-height: 1;
-  }
-  .btn-remove:hover { background: rgba(176,58,46,0.1); }
+/* TOAST */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--dark); color:var(--white); padding:9px 22px; border-radius:30px; font-size:.83rem; z-index:999; opacity:0; transition:opacity .3s; pointer-events:none; }
+.toast.show { opacity:1; }
 
-  /* ── CHECKBOX GRID ── */
-  .check-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 8px;
-  }
-  .check-item {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--lgray);
-    border: 1.5px solid transparent;
-    border-radius: 8px;
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: all 0.15s;
-    user-select: none;
-  }
-  .check-item:hover { border-color: var(--moss); }
-  .check-item.checked {
-    background: rgba(58,125,76,0.1);
-    border-color: var(--moss);
-  }
-  .check-item input { display: none; }
-  .check-box {
-    width: 18px; height: 18px; flex-shrink: 0;
-    border: 2px solid #bbb;
-    border-radius: 4px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; color: var(--white);
-    transition: all 0.15s;
-  }
-  .check-item.checked .check-box {
-    background: var(--moss); border-color: var(--moss);
-  }
+/* COL HEADER */
+.col-headers { display: grid; gap: 6px; margin-bottom: 4px; }
+.col-h { font-size: 0.72rem; color: var(--gray); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding-left: 4px; }
 
-  /* ── PROBLEM TABLE ── */
-  .prob-row {
-    display: grid;
-    grid-template-columns: 36px 3fr 2fr 36px;
-    gap: 6px;
-    margin-bottom: 6px;
-    align-items: center;
-  }
-  .prob-num {
-    width: 36px; height: 36px;
-    background: var(--forest);
-    color: var(--white);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 0.9rem;
-    flex-shrink: 0;
-  }
+/* FACILITATOR TOOLS — small, discreet */
+.facilitator-bar {
+  display: flex; justify-content: flex-end; align-items: center;
+  gap: 8px; margin-bottom: 18px;
+}
+.btn-fac-tool {
+  background: none;
+  border: 1px solid #d0c9bc;
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gray);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  transition: all .2s;
+}
+.btn-fac-tool:hover { background: var(--sand); color: var(--dark); border-color: #bbb; }
+.btn-fac-tool.danger:hover { background: var(--red-light); color: var(--red); border-color: var(--red); }
 
-  /* ── NAV BUTTONS ── */
-  .nav-wrap {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-top: 32px;
-    padding-top: 20px;
-    border-top: 1px solid var(--sand);
-  }
-  .btn {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9rem;
-    font-weight: 600;
-    padding: 12px 28px;
-    border-radius: 10px;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .btn-back {
-    background: var(--white);
-    color: var(--gray);
-    border: 1.5px solid #d0c9bc;
-  }
-  .btn-back:hover { background: var(--sand); color: var(--dark); }
-  .btn-next {
-    background: var(--forest);
-    color: var(--white);
-    box-shadow: 0 3px 12px rgba(29,92,53,0.3);
-  }
-  .btn-next:hover { background: var(--moss); transform: translateY(-1px); }
-  .btn-generate {
-    background: var(--gold);
-    color: var(--white);
-    box-shadow: 0 3px 16px rgba(200,146,10,0.4);
-    font-size: 1rem;
-    padding: 14px 36px;
-  }
-  .btn-generate:hover { filter: brightness(1.1); transform: translateY(-1px); }
-  .btn-generate:disabled {
-    opacity: 0.6; cursor: not-allowed; transform: none;
-  }
+/* SUBMIT BACKUP BUTTON on step 6 */
+.btn-submit-backup {
+  background: var(--white);
+  color: var(--moss);
+  border: 1.5px solid var(--moss);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .88rem; font-weight: 600;
+  padding: 11px 22px; border-radius: 10px;
+  cursor: pointer; display: flex; align-items: center; gap: 7px;
+  transition: all .2s;
+}
+.btn-submit-backup:hover { background: var(--lime-light); }
 
-  /* ── REVIEW STEP ── */
-  .review-section {
-    background: var(--white);
-    border: 1px solid #ddd6c8;
-    border-radius: 12px;
-    margin-bottom: 14px;
-    overflow: hidden;
-  }
-  .review-section-header {
-    background: var(--forest);
-    color: var(--white);
-    padding: 10px 18px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .review-section-body {
-    padding: 16px 18px;
-    font-size: 0.88rem;
-    line-height: 1.7;
-    color: var(--dark);
-  }
-  .review-kv {
-    display: grid;
-    grid-template-columns: 160px 1fr;
-    gap: 4px 12px;
-    margin-bottom: 4px;
-  }
-  .review-k { color: var(--gray); font-size: 0.82rem; }
-  .review-v { font-weight: 500; }
+/* MODAL OVERLAY */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.55); z-index: 500;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; animation: fadeUp .25s ease; }
+.modal-box {
+  background: var(--white); border-radius: 16px;
+  width: 100%; max-width: 560px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  overflow: hidden;
+}
+.modal-header {
+  background: var(--forest); color: var(--white);
+  padding: 16px 22px; display: flex; align-items: center; justify-content: space-between;
+}
+.modal-header h3 { font-family:'Lora',serif; font-size:1.1rem; font-weight:600; }
+.modal-close { background:none; border:none; color:rgba(255,255,255,.7); font-size:1.4rem; cursor:pointer; line-height:1; padding:2px 6px; border-radius:4px; }
+.modal-close:hover { color:#fff; background:rgba(255,255,255,.15); }
+.modal-body { padding: 22px; }
 
-  /* ── OUTPUT AREA ── */
-  #output-panel {
-    display: none;
-    margin-top: 32px;
-  }
-  #output-panel.visible { display: block; animation: fadeUp 0.5s ease; }
+/* FACILITATOR PANEL */
+.fac-panel-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.6); z-index: 600;
+  overflow-y: auto;
+}
+.fac-panel-overlay.open { display: block; }
+.fac-panel {
+  max-width: 820px; margin: 30px auto 60px;
+  background: var(--cream); border-radius: 16px;
+  overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+.fac-panel-header {
+  background: var(--dark); color: var(--white);
+  padding: 18px 24px; display: flex; align-items: center; justify-content: space-between;
+}
+.fac-panel-header h2 { font-family:'Lora',serif; font-size:1.3rem; font-weight:600; }
+.fac-panel-header p { font-size:.78rem; color:#aaa; margin-top:2px; }
+.fac-panel-body { padding: 24px; }
 
-  .output-header {
-    background: var(--forest);
-    color: var(--white);
-    border-radius: 14px 14px 0 0;
-    padding: 20px 28px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .output-header h3 {
-    font-family: 'Instrument Serif', serif;
-    font-size: 1.4rem;
-    font-weight: 400;
-  }
-  .output-header p { font-size: 0.8rem; color: var(--lime); margin-top: 3px; }
+/* SUBMISSION CARDS */
+.sub-card {
+  background: var(--white); border: 1px solid #ddd6c8;
+  border-radius: 12px; margin-bottom: 16px; overflow: hidden;
+}
+.sub-card-header {
+  background: var(--forest); color: var(--white);
+  padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.sub-card-header h4 { font-size:.95rem; font-weight:700; }
+.sub-card-header span { font-size:.75rem; color:var(--lime); }
+.sub-card-body { padding: 16px; }
+.prompt-box {
+  background: #1a1a18; color: #a8f0c6;
+  font-family: 'Courier New', monospace; font-size:.78rem;
+  line-height: 1.6; padding: 16px; border-radius: 8px;
+  max-height: 280px; overflow-y: auto; white-space: pre-wrap;
+  word-break: break-word; margin-top: 10px;
+}
+.sub-card-actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.btn-copy-prompt { background:var(--moss); color:#fff; font-size:.82rem; padding:7px 14px; border:none; border-radius:7px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:600; transition:all .2s; }
+.btn-copy-prompt:hover { background:var(--forest); }
+.btn-del-sub { background:none; border:1px solid #ddd; color:var(--gray); font-size:.78rem; padding:6px 12px; border-radius:7px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s; }
+.btn-del-sub:hover { background:var(--red-light); color:var(--red); border-color:var(--red); }
+.no-subs { text-align:center; padding:40px 20px; color:var(--gray); }
+.no-subs .no-subs-icon { font-size:2.5rem; margin-bottom:10px; }
+.sub-badge { background:var(--lime); color:var(--forest); font-size:.72rem; font-weight:700; padding:3px 8px; border-radius:20px; }
 
-  .output-body {
-    background: var(--white);
-    border: 1px solid #ddd6c8;
-    border-top: none;
-    border-radius: 0 0 14px 14px;
-    padding: 28px;
-    white-space: pre-wrap;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.92rem;
-    line-height: 1.75;
-    color: var(--dark);
-    min-height: 400px;
-  }
+/* FILL ANIMATION */
+@keyframes fieldFlash { 0% { background:#dbeafe; } 100% { background:var(--white); } }
+.field-filled { animation: fieldFlash .6s ease forwards; }
 
-  /* MOP output styling */
-  .output-body h1 { font-family: 'Instrument Serif', serif; font-size: 1.8rem; font-weight: 400; color: var(--forest); margin: 0 0 6px; border-bottom: 2px solid var(--lime); padding-bottom: 8px; }
-  .output-body h2 { font-family: 'Instrument Serif', serif; font-size: 1.25rem; font-weight: 400; color: var(--forest); margin: 24px 0 8px; background: var(--lgray); padding: 8px 14px; border-left: 4px solid var(--moss); border-radius: 0 6px 6px 0; }
-  .output-body h3 { font-size: 0.95rem; font-weight: 700; color: var(--moss); margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; }
-  .output-body p { margin: 0 0 10px; }
-  .output-body ul, .output-body ol { padding-left: 20px; margin-bottom: 10px; }
-  .output-body li { margin-bottom: 4px; }
-  .output-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.88rem; }
-  .output-body th { background: var(--forest); color: var(--white); padding: 8px 12px; text-align: left; font-weight: 600; }
-  .output-body td { padding: 7px 12px; border-bottom: 1px solid var(--sand); }
-  .output-body tr:nth-child(even) td { background: var(--lgray); }
-  .output-body strong { color: var(--forest); }
-  .output-body hr { border: none; border-top: 1px solid var(--sand); margin: 20px 0; }
-
-  .output-actions {
-    display: flex; gap: 12px; margin-top: 16px;
-  }
-  .btn-copy {
-    background: var(--moss);
-    color: var(--white);
-  }
-  .btn-copy:hover { background: var(--forest); }
-  .btn-print {
-    background: var(--white);
-    color: var(--forest);
-    border: 1.5px solid var(--moss);
-  }
-  .btn-print:hover { background: var(--lgray); }
-
-  /* ── LOADING ── */
-  .loading-wrap {
-    display: none;
-    text-align: center;
-    padding: 48px 24px;
-  }
-  .loading-wrap.visible { display: block; }
-  .spinner {
-    width: 52px; height: 52px;
-    border: 4px solid var(--sand);
-    border-top-color: var(--moss);
-    border-radius: 50%;
-    margin: 0 auto 20px;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .loading-wrap p { color: var(--gray); font-size: 0.95rem; }
-  .loading-wrap .loading-step {
-    font-size: 0.82rem;
-    color: var(--moss);
-    margin-top: 8px;
-    font-style: italic;
-  }
-
-  /* ── TOAST ── */
-  .toast {
-    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
-    background: var(--dark); color: var(--white);
-    padding: 10px 24px; border-radius: 40px;
-    font-size: 0.85rem; z-index: 999;
-    opacity: 0; transition: opacity 0.3s;
-    pointer-events: none;
-  }
-  .toast.show { opacity: 1; }
-
-  /* ── PRINT ── */
-  @media print {
-    header, .progress-wrap, .nav-wrap, .output-actions, #steps-wrap { display: none !important; }
-    #output-panel { display: block !important; }
-    .output-header { border-radius: 0; }
-    body { background: white; }
-  }
+@media print {
+  header,.progress-wrap,.nav-wrap,.output-actions,#steps-wrap { display:none!important; }
+  #output-panel { display:block!important; }
+  body { background:white; }
+}
 </style>
 </head>
 <body>
-
 <header>
   <div class="header-inner">
     <div class="header-icon">🌾</div>
     <div class="header-text">
       <h1>SSF Manual of Operations Generator</h1>
-      <p>DTI — Crafting ng MOP para sa SSF Projects | Powered by AI</p>
+      <p>DTI SSF Convergence | AI-Powered | May 4–5, 2026</p>
     </div>
   </div>
   <div class="progress-wrap">
     <div class="progress-inner">
       <div class="step-labels">
-        <span class="step-label active" onclick="goToStep(0)">Impormasyon</span>
+        <span class="step-label active" onclick="goToStep(0)">Proyekto</span>
         <span class="step-label" onclick="goToStep(1)">Organisasyon</span>
         <span class="step-label" onclick="goToStep(2)">Operasyon</span>
         <span class="step-label" onclick="goToStep(3)">Panalapi</span>
         <span class="step-label" onclick="goToStep(4)">Marketing</span>
-        <span class="step-label" onclick="goToStep(5)">Mga Problema</span>
-        <span class="step-label" onclick="goToStep(6)">I-review & Generate</span>
+        <span class="step-label" onclick="goToStep(5)">Problema</span>
+        <span class="step-label" onclick="goToStep(6)">I-generate</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="prog" style="width:14%"></div></div>
     </div>
@@ -530,39 +326,30 @@
 <main>
 <div id="steps-wrap">
 
+<!-- FACILITATOR TOOLS — small, discreet -->
+<div class="facilitator-bar">
+  <button class="btn-fac-tool danger" onclick="clearAllFields()">🗑 Clear</button>
+  <button class="btn-fac-tool" onclick="fillSampleData()" id="btn-sample-small">🧪 Sample Data</button>
+  <button class="btn-fac-tool" onclick="openFacPanel()">🔒 Facilitator View</button>
+</div>
+
 <!-- ══ STEP 0: PROJECT INFO ══ -->
 <div class="step-panel active" id="step-0">
   <div class="step-header">
     <div class="step-badge">📋</div>
-    <div class="step-title">
-      <h2>Impormasyon sa Proyekto</h2>
-      <p>Basic information about your SSF Project / Cooperative</p>
-    </div>
+    <div class="step-title"><h2>Impormasyon sa Proyekto</h2><p>Basic details about your SSF Project / Cooperative</p></div>
   </div>
   <div class="card">
-    <div class="card-title">Pangalan ug Lokasyon</div>
+    <div class="card-title">📍 Pangalan ug Lokasyon</div>
     <div class="form-grid">
-      <div class="field">
-        <label>Pangalan sa SSF Project / Cooperative *</label>
-        <input type="text" id="proj-name" placeholder="e.g. Masara Farmers Cooperative">
+      <div class="field"><label>Pangalan sa SSF Project / Cooperative *</label><input type="text" id="proj-name" placeholder="e.g. Masara Farmers Cooperative"></div>
+      <div class="form-grid form-grid-2">
+        <div class="field"><label>Barangay</label><input type="text" id="proj-brgy" placeholder="e.g. Masara"></div>
+        <div class="field"><label>Munisipyo / Lungsod</label><input type="text" id="proj-muni" placeholder="e.g. Maco, Davao de Oro"></div>
       </div>
       <div class="form-grid form-grid-2">
-        <div class="field">
-          <label>Barangay</label>
-          <input type="text" id="proj-brgy" placeholder="e.g. Masara">
-        </div>
-        <div class="field">
-          <label>Munisipyo / Lungsod</label>
-          <input type="text" id="proj-muni" placeholder="e.g. Maco, Davao de Oro">
-        </div>
-      </div>
-      <div class="form-grid form-grid-2">
-        <div class="field">
-          <label>Petsa nga Natukod / Date Established</label>
-          <input type="text" id="proj-date" placeholder="e.g. March 2019">
-        </div>
-        <div class="field">
-          <label>SSF Project Type</label>
+        <div class="field"><label>Petsa nga Natukod</label><input type="text" id="proj-date" placeholder="e.g. March 2019"></div>
+        <div class="field"><label>SSF Project Type</label>
           <select id="proj-type">
             <option value="">-- Pilia --</option>
             <option>Pangisda / Fishing Cooperative</option>
@@ -576,310 +363,263 @@
       </div>
       <div class="field">
         <label>Mubong Deskripsyon sa Proyekto</label>
-        <span class="hint">Describe briefly what your project does (2-3 sentences)</span>
-        <textarea id="proj-desc" placeholder="e.g. Ang aming kooperatibo ay nagtatanim ng mais at gulay sa mga lupain ng mga miyembro. Nagbebenta kami sa palengke ng Maco at sa mga suki sa Davao..."></textarea>
+        <span class="hint">2–3 sentences — pwede sa Bisaya, Filipino, o English</span>
+        <textarea id="proj-desc" placeholder="e.g. Nagtatanim kami ng mais at gulay..."></textarea>
+        <div class="ai-polish-wrap">
+          <button class="btn-ai-polish" onclick="aiPolish('proj-desc','description')">✨ AI: Ayusin ang pagkasulat</button>
+          <span class="ai-polishing" id="polish-proj-desc">Ginagawa...</span>
+          <span class="polished-badge" id="badge-proj-desc">✓ AI-improved</span>
+        </div>
       </div>
     </div>
   </div>
-  <div class="nav-wrap">
-    <div></div>
-    <button class="btn btn-next" onclick="nextStep()">Sunod: Organisasyon →</button>
-  </div>
+  <div class="nav-wrap"><div></div><button class="btn btn-next" onclick="nextStep()">Sunod: Organisasyon →</button></div>
 </div>
 
-<!-- ══ STEP 1: ORGANIZATIONAL STRUCTURE ══ -->
+<!-- ══ STEP 1: ORGANIZATION ══ -->
 <div class="step-panel" id="step-1">
   <div class="step-header">
     <div class="step-badge">👥</div>
-    <div class="step-title">
-      <h2>Istruktura sa Organisasyon</h2>
-      <p>Kinsa ang mga opisyal ug miyembro ng inyong grupo?</p>
-    </div>
+    <div class="step-title"><h2>Istruktura sa Organisasyon</h2><p>Officers, members, and how your group is organized</p></div>
   </div>
   <div class="card">
-    <div class="card-title">Bilang ng Miyembro</div>
+    <div class="card-title">👤 Bilang ng Miyembro</div>
     <div class="form-grid form-grid-3">
-      <div class="field">
-        <label>Kabuuang Miyembro</label>
-        <input type="number" id="mem-total" placeholder="e.g. 24" min="1">
-      </div>
-      <div class="field">
-        <label>Babaye / Female</label>
-        <input type="number" id="mem-female" placeholder="e.g. 10" min="0">
-      </div>
-      <div class="field">
-        <label>Lalaki / Male</label>
-        <input type="number" id="mem-male" placeholder="e.g. 14" min="0">
-      </div>
+      <div class="field"><label>Kabuuan / Total</label><input type="number" id="mem-total" placeholder="e.g. 24" min="1"></div>
+      <div class="field"><label>Babaye / Female</label><input type="number" id="mem-female" placeholder="e.g. 10" min="0"></div>
+      <div class="field"><label>Lalaki / Male</label><input type="number" id="mem-male" placeholder="e.g. 14" min="0"></div>
     </div>
   </div>
   <div class="card">
-    <div class="card-title">Mga Opisyal / Officers</div>
-    <table class="officer-table">
-      <thead>
-        <tr>
-          <th style="width:35%">Posisyon / Position</th>
-          <th style="width:40%">Buong Pangalan / Full Name</th>
-          <th style="width:25%">Contact Number</th>
-        </tr>
-      </thead>
-      <tbody id="officers-body">
-        <tr>
-          <td><input type="text" value="Presidente / President" readonly style="background:#f7f3ec;color:#666;"></td>
-          <td><input type="text" placeholder="Pangalan..."></td>
-          <td><input type="text" placeholder="09xx xxx xxxx"></td>
-        </tr>
-        <tr>
-          <td><input type="text" value="Vice President" readonly style="background:#f7f3ec;color:#666;"></td>
-          <td><input type="text" placeholder="Pangalan..."></td>
-          <td><input type="text" placeholder="09xx xxx xxxx"></td>
-        </tr>
-        <tr>
-          <td><input type="text" value="Sekretaryo / Secretary" readonly style="background:#f7f3ec;color:#666;"></td>
-          <td><input type="text" placeholder="Pangalan..."></td>
-          <td><input type="text" placeholder="09xx xxx xxxx"></td>
-        </tr>
-        <tr>
-          <td><input type="text" value="Treasurer" readonly style="background:#f7f3ec;color:#666;"></td>
-          <td><input type="text" placeholder="Pangalan..."></td>
-          <td><input type="text" placeholder="09xx xxx xxxx"></td>
-        </tr>
-        <tr>
-          <td><input type="text" value="Auditor" readonly style="background:#f7f3ec;color:#666;"></td>
-          <td><input type="text" placeholder="Pangalan..."></td>
-          <td><input type="text" placeholder="09xx xxx xxxx"></td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="card-title">🏅 Mga Opisyal / Officers <span style="font-size:.75rem;font-weight:400;color:var(--gray);text-transform:none;letter-spacing:0">— pwede mag-upload ug photo para sa MOP</span></div>
+    <div id="officers-container"></div>
     <button class="btn-add" onclick="addOfficer()">＋ Dagdag pa nga opisyal</button>
   </div>
   <div class="card">
-    <div class="card-title">Paagi ng Pagdesisyon</div>
-    <div class="field">
-      <label>Paano kayo nagdesisyon bilang grupo?</label>
-      <span class="hint">How does your group make decisions? Who has the final say?</span>
-      <textarea id="decision-process" placeholder="e.g. Nagtatipun-tipon kami buwan-buwan. Ang presidente ang nagmumuno ng meeting at ang desisyon ay kinos-consensus ng lahat ng opisyal..."></textarea>
+    <div class="card-title">🗳️ Paagi ng Pagdesisyon / Decision-Making Process</div>
+    <p style="font-size:.82rem;color:var(--gray);margin-bottom:12px;">Piliin ang lahat ng angkop — click as many as apply to your group:</p>
+    <div class="guided-section">
+      <div class="guided-label">📅 Gaano kadalas magpulong? / How often do you meet?</div>
+      <div class="choice-grid" id="meeting-freq"></div>
+    </div>
+    <div class="guided-section" style="margin-top:14px;">
+      <div class="guided-label">🗣️ Paano gumawa ng desisyon? / How are decisions made?</div>
+      <div class="choice-grid" id="decision-method"></div>
+    </div>
+    <div class="guided-section" style="margin-top:14px;">
+      <div class="guided-label">👑 Sino ang may huling desisyon? / Who has final say?</div>
+      <div class="choice-grid" id="decision-authority"></div>
+    </div>
+    <div style="margin-top:14px;">
+      <div class="field">
+        <label>Dagdag na detalye (optional)</label>
+        <span class="hint">Kung may gusto kang idagdag — pwede Bisaya, Filipino, o English</span>
+        <textarea id="decision-extra" placeholder="e.g. Kung dili magkasundo, mag-botohanan..."></textarea>
+        <div class="ai-polish-wrap">
+          <button class="btn-ai-polish" onclick="aiPolish('decision-extra','decision process')">✨ AI: Ayusin ang pagkasulat</button>
+          <span class="ai-polishing" id="polish-decision-extra">Ginagawa...</span>
+          <span class="polished-badge" id="badge-decision-extra">✓ AI-improved</span>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="nav-wrap">
-    <button class="btn btn-back" onclick="prevStep()">← Balik</button>
-    <button class="btn btn-next" onclick="nextStep()">Sunod: Operasyon →</button>
-  </div>
+  <div class="nav-wrap"><button class="btn btn-back" onclick="prevStep()">← Balik</button><button class="btn btn-next" onclick="nextStep()">Sunod: Operasyon →</button></div>
 </div>
 
 <!-- ══ STEP 2: OPERATIONS ══ -->
 <div class="step-panel" id="step-2">
   <div class="step-header">
     <div class="step-badge">⚙️</div>
-    <div class="step-title">
-      <h2>Adlaw-adlaw nga Operasyon</h2>
-      <p>How does your cooperative work day to day?</p>
+    <div class="step-title"><h2>Adlaw-adlaw nga Operasyon</h2><p>Day-to-day work and equipment</p></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🌱 Uri ng Aktibidad</div>
+    <div class="check-grid" id="activity-checks"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🕐 Iskedyul sa Trabaho</div>
+    <div class="guided-section">
+      <div class="guided-label">🌅 Buntag — What happens in the morning?</div>
+      <div class="choice-grid" id="morning-choices"></div>
+    </div>
+    <div class="guided-section" style="margin-top:14px;">
+      <div class="guided-label">☀️ Hapon — What happens in the afternoon?</div>
+      <div class="choice-grid" id="afternoon-choices"></div>
+    </div>
+    <div class="guided-section" style="margin-top:14px;">
+      <div class="guided-label">📅 Lingguhano / Weekly — What do you do weekly?</div>
+      <div class="choice-grid" id="weekly-choices"></div>
+    </div>
+    <div style="margin-top:14px;" class="field">
+      <label>Dagdag na detalye sa inyong iskedyul (optional)</label>
+      <textarea id="sched-extra" placeholder="e.g. Tuwing tag-ulan, nagdadagdag kami ng drainage work..."></textarea>
+      <div class="ai-polish-wrap">
+        <button class="btn-ai-polish" onclick="aiPolish('sched-extra','daily schedule')">✨ AI: Ayusin ang pagkasulat</button>
+        <span class="ai-polishing" id="polish-sched-extra">Ginagawa...</span>
+        <span class="polished-badge" id="badge-sched-extra">✓ AI-improved</span>
+      </div>
     </div>
   </div>
   <div class="card">
-    <div class="card-title">Uri ng Aktibidad / Project Activities</div>
-    <div class="check-grid" id="activity-checks">
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-title">Iskedyul sa Trabaho / Work Schedule</div>
-    <div class="form-grid">
-      <div class="field">
-        <label>Buntag (Morning Activities)</label>
-        <textarea id="sched-morning" placeholder="e.g. Pagbibiyahe sa taniman, pag-aaraaro, pagdidilig..."></textarea>
-      </div>
-      <div class="field">
-        <label>Hapon (Afternoon Activities)</label>
-        <textarea id="sched-afternoon" placeholder="e.g. Pag-aani, pagpupulot ng produkto, pagpapadry..."></textarea>
-      </div>
-      <div class="field">
-        <label>Katapusan / Espesyal na Aktibidad (End of Day / Weekly Tasks)</label>
-        <textarea id="sched-endday" placeholder="e.g. Pagrekord ng harvest, pagpupulong sa opisyal, pagbebenta sa palengke tuwing Sabado..."></textarea>
-      </div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-title">Mga Kagamitan / Equipment & Tools</div>
-    <div style="display:grid;grid-template-columns:2fr 2fr 1.5fr 36px;gap:6px;margin-bottom:6px;">
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">KAGAMITAN / Equipment</span>
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">Nag-atiman / Responsible</span>
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">Kondisyon / Condition</span>
-      <span></span>
+    <div class="card-title">🔧 Mga Kagamitan / Equipment</div>
+    <div class="col-headers dyn-row-3" style="grid-template-columns:2fr 2fr 1.5fr 32px;">
+      <span class="col-h">Kagamitan / Equipment</span><span class="col-h">Nag-atiman / Responsible</span><span class="col-h">Kondisyon</span><span></span>
     </div>
     <div id="equip-rows"></div>
-    <button class="btn-add" onclick="addEquip()">＋ Dagdag pa nga kagamitan</button>
+    <button class="btn-add" onclick="addEquip()">＋ Dagdag pa</button>
   </div>
-  <div class="nav-wrap">
-    <button class="btn btn-back" onclick="prevStep()">← Balik</button>
-    <button class="btn btn-next" onclick="nextStep()">Sunod: Panalapi →</button>
-  </div>
+  <div class="nav-wrap"><button class="btn btn-back" onclick="prevStep()">← Balik</button><button class="btn btn-next" onclick="nextStep()">Sunod: Panalapi →</button></div>
 </div>
 
 <!-- ══ STEP 3: FINANCES ══ -->
 <div class="step-panel" id="step-3">
   <div class="step-header">
     <div class="step-badge">💰</div>
-    <div class="step-title">
-      <h2>Panalapi ug Gastos</h2>
-      <p>How does your cooperative manage income and expenses?</p>
-    </div>
+    <div class="step-title"><h2>Panalapi ug Gastos</h2><p>Income, expenses, and financial management</p></div>
   </div>
   <div class="card">
-    <div class="card-title">SULOD — Pinagkukunan ng Kita / Income Sources</div>
-    <div style="display:grid;grid-template-columns:3fr 2fr 36px;gap:6px;margin-bottom:6px;">
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">PINAGMULAN / Source</span>
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">Buwanang Halaga / Monthly Amount (Php)</span>
-      <span></span>
+    <div class="card-title">✅ SULOD — Pinagkukunan ng Kita</div>
+    <div class="col-headers dyn-row-2" style="grid-template-columns:3fr 2fr 32px;">
+      <span class="col-h">Pinagmulan / Source</span><span class="col-h">Buwanang Halaga (Php)</span><span></span>
     </div>
     <div id="income-rows"></div>
     <button class="btn-add" onclick="addIncome()">＋ Dagdag pa</button>
   </div>
   <div class="card">
-    <div class="card-title">GASTO — Mga Gastusin / Expenses</div>
-    <div style="display:grid;grid-template-columns:3fr 2fr 36px;gap:6px;margin-bottom:6px;">
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">URI NG GASTO / Expense Type</span>
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">Buwanang Halaga / Monthly Amount (Php)</span>
-      <span></span>
+    <div class="card-title">💸 GASTO — Mga Gastusin</div>
+    <div class="col-headers dyn-row-2" style="grid-template-columns:3fr 2fr 32px;">
+      <span class="col-h">Uri ng Gasto / Expense Type</span><span class="col-h">Buwanang Halaga (Php)</span><span></span>
     </div>
     <div id="expense-rows"></div>
     <button class="btn-add" onclick="addExpense()">＋ Dagdag pa</button>
   </div>
   <div class="card">
-    <div class="card-title">Pamamahala ng Pera / Financial Management</div>
-    <div class="form-grid">
-      <div class="field">
-        <label>Sino ang namamahala ng pera? May record book ba?</label>
-        <textarea id="fin-mgmt" placeholder="e.g. Ang Treasurer ang humahawak ng pera. Mayroon kaming cash book na ino-update lingguhano..."></textarea>
-      </div>
-      <div class="field">
-        <label>Paano nag-recover ng cost ang proyekto?</label>
-        <span class="hint">How does the project pay for itself over time?</span>
-        <textarea id="cost-recovery" placeholder="e.g. Ang kita sa benta ay pinaghahati — 70% babalik sa operations, 20% savings, 10% sa miyembro..."></textarea>
+    <div class="card-title">📒 Pamamahala ng Pera</div>
+    <div class="guided-section">
+      <div class="guided-label">Paano namamahala ang pera? / How is money managed?</div>
+      <div class="choice-grid" id="fin-mgmt-choices"></div>
+    </div>
+    <div style="margin-top:14px;" class="field">
+      <label>Dagdag na detalye (optional)</label>
+      <textarea id="fin-extra" placeholder="e.g. May passbook kami sa kooperatiba..."></textarea>
+      <div class="ai-polish-wrap">
+        <button class="btn-ai-polish" onclick="aiPolish('fin-extra','financial management')">✨ AI: Ayusin ang pagkasulat</button>
+        <span class="ai-polishing" id="polish-fin-extra">Ginagawa...</span>
+        <span class="polished-badge" id="badge-fin-extra">✓ AI-improved</span>
       </div>
     </div>
   </div>
-  <div class="nav-wrap">
-    <button class="btn btn-back" onclick="prevStep()">← Balik</button>
-    <button class="btn btn-next" onclick="nextStep()">Sunod: Marketing →</button>
-  </div>
+  <div class="nav-wrap"><button class="btn btn-back" onclick="prevStep()">← Balik</button><button class="btn btn-next" onclick="nextStep()">Sunod: Marketing →</button></div>
 </div>
 
 <!-- ══ STEP 4: MARKETING ══ -->
 <div class="step-panel" id="step-4">
   <div class="step-header">
     <div class="step-badge">🛒</div>
-    <div class="step-title">
-      <h2>Marketing ug Pagbaligya</h2>
-      <p>Who buys your products and how do you reach them?</p>
-    </div>
+    <div class="step-title"><h2>Marketing ug Pagbaligya</h2><p>Products, buyers, and sales strategy</p></div>
   </div>
   <div class="card">
-    <div class="card-title">Mga Produkto / Products</div>
-    <div style="display:grid;grid-template-columns:3fr 2fr 36px;gap:6px;margin-bottom:6px;">
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">PRODUKTO / Product Name</span>
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">Presyo / Price (per unit/kilo)</span>
-      <span></span>
+    <div class="card-title">📦 Mga Produkto</div>
+    <div class="col-headers dyn-row-2" style="grid-template-columns:3fr 2fr 32px;">
+      <span class="col-h">Produkto / Product</span><span class="col-h">Presyo (Php/unit/kilo)</span><span></span>
     </div>
     <div id="product-rows"></div>
     <button class="btn-add" onclick="addProduct()">＋ Dagdag pa</button>
   </div>
   <div class="card">
-    <div class="card-title">Mga Buyer / Customers</div>
+    <div class="card-title">🤝 Mga Buyer / Customers</div>
     <div class="check-grid" id="buyer-checks"></div>
   </div>
   <div class="card">
-    <div class="card-title">Marketing Strategy</div>
-    <div class="form-grid">
-      <div class="field">
-        <label>Ano ang espesyal sa inyong produkto?</label>
-        <span class="hint">What makes your product stand out?</span>
-        <textarea id="mkt-unique" placeholder="e.g. Organiko ang aming mais — walang pesticide. Sariwang-sariwa dahil direct sa taniman..."></textarea>
-      </div>
-      <div class="field">
-        <label>Paano kayo makaaabot sa mas maraming buyer?</label>
-        <textarea id="mkt-plan" placeholder="e.g. Gusto naming mag-register sa DTI para makapasok sa mas malaking market. Plano rin naming gumamit ng Facebook para sa mga order..."></textarea>
+    <div class="card-title">⭐ Marketing Strategy</div>
+    <div class="guided-section">
+      <div class="guided-label">Ano ang espesyal sa inyong produkto? / What makes it stand out?</div>
+      <div class="choice-grid" id="unique-choices"></div>
+    </div>
+    <div style="margin-top:14px;" class="field">
+      <label>Marketing plan — Paano mapapabuti ang benta? (optional)</label>
+      <textarea id="mkt-plan" placeholder="e.g. Gusto naming mag-register sa DTI..."></textarea>
+      <div class="ai-polish-wrap">
+        <button class="btn-ai-polish" onclick="aiPolish('mkt-plan','marketing plan')">✨ AI: Ayusin ang pagkasulat</button>
+        <span class="ai-polishing" id="polish-mkt-plan">Ginagawa...</span>
+        <span class="polished-badge" id="badge-mkt-plan">✓ AI-improved</span>
       </div>
     </div>
   </div>
-  <div class="nav-wrap">
-    <button class="btn btn-back" onclick="prevStep()">← Balik</button>
-    <button class="btn btn-next" onclick="nextStep()">Sunod: Mga Problema →</button>
-  </div>
+  <div class="nav-wrap"><button class="btn btn-back" onclick="prevStep()">← Balik</button><button class="btn btn-next" onclick="nextStep()">Sunod: Problema →</button></div>
 </div>
 
 <!-- ══ STEP 5: PROBLEMS ══ -->
 <div class="step-panel" id="step-5">
   <div class="step-header">
     <div class="step-badge">🔧</div>
-    <div class="step-title">
-      <h2>Mga Problema ug Solusyon</h2>
-      <p>What are your challenges and what help do you need?</p>
-    </div>
+    <div class="step-title"><h2>Mga Problema ug Solusyon</h2><p>Challenges and what help you need from DTI</p></div>
   </div>
   <div class="card">
-    <div class="card-title">Pinakamalalaking Problema / Top Challenges</div>
-    <div style="display:grid;grid-template-columns:36px 3fr 2fr 36px;gap:6px;margin-bottom:8px;">
-      <span></span>
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">PROBLEMA / Challenge</span>
-      <span style="font-size:0.75rem;color:var(--gray);font-weight:600;padding-left:4px;">Nasubukan na? / What was tried?</span>
-      <span></span>
+    <div class="card-title">⚠️ Mga Karaniwang Problema — Piliin ang naangkop</div>
+    <div class="check-grid" id="common-problems"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📝 Detalye ng mga Problema</div>
+    <div class="col-headers dyn-row-prob" style="grid-template-columns:32px 3fr 2fr 32px;">
+      <span></span><span class="col-h">Problema / Challenge</span><span class="col-h">Nasubukan na?</span><span></span>
     </div>
     <div id="problem-rows"></div>
     <button class="btn-add" onclick="addProblem()">＋ Dagdag pa</button>
   </div>
   <div class="card">
-    <div class="card-title">Tulong mula sa DTI</div>
-    <div class="form-grid">
-      <div class="field">
-        <label>Anong tulong ang gusto ninyo mula sa DTI?</label>
-        <textarea id="dti-help" placeholder="e.g. Tulong sa pagpaparehistro ng produkto, training sa bookkeeping, linkage sa mga buyer sa labas ng probinsya..."></textarea>
-      </div>
-      <div class="field">
-        <label>Kung kayo mismo ang mag-solusyon, saan kayo magsisimula?</label>
-        <textarea id="self-solution" placeholder="e.g. Mag-iimprove muna sa packaging para mas maganda ang dating ng produkto sa palengke..."></textarea>
+    <div class="card-title">🏛️ Tulong mula sa DTI</div>
+    <div class="guided-section">
+      <div class="guided-label">Anong tulong ang gusto ninyo? / What support do you need?</div>
+      <div class="choice-grid" id="dti-help-choices"></div>
+    </div>
+    <div style="margin-top:14px;" class="field">
+      <label>Dagdag na detalye (optional)</label>
+      <textarea id="dti-extra" placeholder="e.g. Kailangan namin ng training sa bookkeeping..."></textarea>
+      <div class="ai-polish-wrap">
+        <button class="btn-ai-polish" onclick="aiPolish('dti-extra','DTI support needs')">✨ AI: Ayusin ang pagkasulat</button>
+        <span class="ai-polishing" id="polish-dti-extra">Ginagawa...</span>
+        <span class="polished-badge" id="badge-dti-extra">✓ AI-improved</span>
       </div>
     </div>
   </div>
-  <div class="card">
-    <div class="card-title">Dagdag na Impormasyon (Optional)</div>
-    <div class="field">
-      <label>May ibang gusto kayong ilagay sa Manual?</label>
-      <textarea id="extra-info" placeholder="e.g. Mga espesyal na patakaran, kasunduan sa miyembro, achievement ng grupo..."></textarea>
-    </div>
-  </div>
-  <div class="nav-wrap">
-    <button class="btn btn-back" onclick="prevStep()">← Balik</button>
-    <button class="btn btn-next" onclick="nextStep()">Sunod: I-review →</button>
-  </div>
+  <div class="nav-wrap"><button class="btn btn-back" onclick="prevStep()">← Balik</button><button class="btn btn-next" onclick="nextStep()">Sunod: I-generate →</button></div>
 </div>
 
-<!-- ══ STEP 6: REVIEW ══ -->
+<!-- ══ STEP 6: REVIEW + GENERATE ══ -->
 <div class="step-panel" id="step-6">
   <div class="step-header">
     <div class="step-badge">✅</div>
-    <div class="step-title">
-      <h2>I-review at I-generate</h2>
-      <p>Check ang lahat ng impormasyon bago i-generate ang Manual of Operations</p>
+    <div class="step-title"><h2>I-review at I-generate</h2><p>Piliin ang wika ng MOP, i-check ang datos, tapos i-generate</p></div>
+  </div>
+
+  <!-- LANGUAGE SELECTOR -->
+  <div class="card">
+    <div class="card-title">🌐 Wika ng Manual of Operations / Language of Output</div>
+    <div class="lang-selector">
+      <button class="lang-btn active" data-lang="Filipino" onclick="selectLang(this)"><span class="flag">🇵🇭</span>Filipino / Tagalog</button>
+      <button class="lang-btn" data-lang="Cebuano" onclick="selectLang(this)"><span class="flag">🌺</span>Cebuano / Bisaya</button>
+      <button class="lang-btn" data-lang="English" onclick="selectLang(this)"><span class="flag">🇺🇸</span>English</button>
     </div>
   </div>
+
   <div id="review-content"></div>
+
   <div class="nav-wrap">
     <button class="btn btn-back" onclick="prevStep()">← Baguhin</button>
-    <button class="btn btn-generate" id="gen-btn" onclick="generateMOP()">
-      🤖 I-generate ang Manual of Operations
-    </button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+      <button class="btn-submit-backup" onclick="submitToFacilitator()">📤 I-submit sa Facilitator</button>
+      <button class="btn btn-generate" id="gen-btn" onclick="generateMOP()">🤖 I-generate ang Manual of Operations</button>
+    </div>
   </div>
 </div>
-
 </div><!-- /steps-wrap -->
 
-<!-- ══ OUTPUT PANEL ══ -->
+<!-- OUTPUT -->
 <div id="output-panel">
   <div class="output-header">
-    <div>
-      <h3>📘 Manual of Operations</h3>
-      <p id="mop-subtitle">Nakagawa na ang inyong MOP!</p>
-    </div>
+    <div><h3>📘 Manual of Operations</h3><p id="mop-subtitle">Ginagawa...</p></div>
+    <div class="lang-badge" id="lang-badge">Filipino</div>
   </div>
   <div class="loading-wrap" id="loading">
     <div class="spinner"></div>
@@ -888,199 +628,350 @@
   </div>
   <div class="output-body" id="mop-output"></div>
   <div class="output-actions">
-    <button class="btn btn-copy" onclick="copyMOP()">📋 Kopyahin ang MOP</button>
+    <button class="btn btn-copy" onclick="copyMOP()">📋 Kopyahin</button>
     <button class="btn btn-print" onclick="window.print()">🖨️ I-print</button>
+    <button class="btn btn-regen" onclick="regenerate()">🔄 Baguhin ang wika / I-generate ulit</button>
     <button class="btn btn-back" onclick="backToForm()" style="margin-left:auto">← Baguhin ang inputs</button>
   </div>
 </div>
-
 </main>
+
+<!-- ══ PASSWORD MODAL ══ -->
+<div class="modal-overlay" id="pwd-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>🔒 Facilitator Access</h3>
+      <button class="modal-close" onclick="closePwdModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field" style="margin-bottom:16px;">
+        <label>Enter Facilitator Password</label>
+        <span class="hint">Para sa facilitator lamang — Dr. Franch Lorilla</span>
+        <input type="password" id="fac-pwd-input" placeholder="Password..." onkeydown="if(event.key==='Enter')checkFacPwd()" style="margin-top:6px;font-size:1.1rem;letter-spacing:.15em;">
+      </div>
+      <div id="pwd-error" style="color:var(--red);font-size:.82rem;margin-bottom:10px;display:none;">
+        ❌ Mali ang password. Subukan ulit.
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-back" onclick="closePwdModal()">Cancel</button>
+        <button class="btn btn-next" onclick="checkFacPwd()">🔓 Enter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUBMIT SUCCESS MODAL ══ -->
+<div class="modal-overlay" id="submit-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>✅ Matagumpay na Na-submit!</h3>
+      <button class="modal-close" onclick="document.getElementById('submit-modal').classList.remove('open')">×</button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:28px;">
+      <div style="font-size:3rem;margin-bottom:12px;">📤</div>
+      <p style="font-size:1rem;font-weight:600;color:var(--forest);margin-bottom:8px;" id="submit-modal-name"></p>
+      <p style="font-size:.88rem;color:var(--gray);margin-bottom:20px;">Natanggap na ng facilitator ang inyong impormasyon.<br>Gagawa ng Manual of Operations para sa inyo.</p>
+      <button class="btn btn-next" onclick="document.getElementById('submit-modal').classList.remove('open');clearAllFields();">✓ OK — Susunod na grupo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FACILITATOR PANEL ══ -->
+<div class="fac-panel-overlay" id="fac-panel-overlay">
+  <div class="fac-panel">
+    <div class="fac-panel-header">
+      <div>
+        <h2>🔒 Facilitator Dashboard</h2>
+        <p>SSF MOP Generator — Submitted Responses | Dr. Franch Lorilla</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="sub-badge" id="sub-count-badge">0 submissions</span>
+        <button class="modal-close" onclick="closeFacPanel()">×</button>
+      </div>
+    </div>
+    <div class="fac-panel-body">
+      <div style="background:var(--gold-light);border:1px solid #e8c44a;border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:.84rem;color:var(--brown);">
+        <strong>📋 Paano gamitin:</strong> Bawat submission ay may kasamang <em>ready-to-use prompt</em>. 
+        I-copy ang prompt, i-paste sa Claude, at i-generate ang MOP manually. 
+        Naka-save ang lahat dito kahit i-refresh ang page.
+      </div>
+      <div id="submissions-list"></div>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 // ══════════════════════════════════════════════════════
-// STATE
+// CHOICE DATA
 // ══════════════════════════════════════════════════════
+const CHOICES = {
+  meetingFreq: ["📅 Buwanan (Monthly)","📅 Dalawang beses sa buwan","📅 Lingguhano (Weekly)","📅 Kada tatlong buwan","📅 Kung kinakailangan lang"],
+  decisionMethod: ["🗳️ Majority vote (Botohanan)","🤝 Consensus — magkasundo ang lahat","👆 Presidente ang nagdesisyon","📋 Lupon/Board ang nagdesisyon","💬 Open discussion muna, tapos vote"],
+  decisionAuthority: ["🏆 Presidente","👥 Board of Officers","🤝 Lahat ng miyembro","📋 DTI / External adviser"],
+  activities: ["🎣 Pangisda / Fishing","🐟 Aquaculture (tilapia, bangus)","🌽 Pagtanom ng mais","🥦 Pagtanom ng gulay","🍚 Pagtanom ng bigas","🍌 Pagtanom ng prutas","🐷 Pagpapalaki ng baboy","🐔 Pagpapalaki ng manok","🐄 Pagpapalaki ng baka","🏭 Food processing","📦 Pag-iimbak / Warehouse","🌿 Iba pa / Others"],
+  morning: ["🌱 Pagtatanim / Planting","💧 Pagdidilig / Watering","🌾 Pag-aani / Harvesting","🐟 Pagpapakain ng isda/hayop","🚜 Pag-araro / Land prep","🔍 Inspeksyon ng taniman","🚗 Pagbibiyahe papunta sa taniman","📦 Paghahanda ng materials"],
+  afternoon: ["📦 Pagtitipon ng ani / Collecting harvest","🏷️ Pagtatahi/packaging ng produkto","🧹 Paglilinis ng lugar","⚙️ Pagmamantini ng kagamitan","🚗 Pagdadala sa palengke/buyer","📝 Pagrekord ng trabaho","💬 Koordinasyon sa ibang miyembro"],
+  weekly: ["📊 Pagbibilang ng imbentaryo","💰 Koleksyon ng bayad/kita","📋 Pulong ng mga opisyal","🚛 Delivery sa mga buyer","🔧 Malalaking maintenance work","📝 Pagsasagawa ng weekly report"],
+  finMgmt: ["📒 May cash book / record book","🏦 May bank account ang kooperatibo","💳 Treasurer ang humahawak ng pera","🔐 Dalawa ang pumipirma bago mag-withdraw","📊 Monthly financial report sa miyembro","🧾 May resibo para sa lahat ng transaksyon","📱 Gumagamit ng GCash/digital payment"],
+  buyers: ["🛒 Palengke / Public market","👤 Mga suki (Regular buyers)","🏪 Mga tindahan / Local stores","🍽️ Restawran / Restaurants","🏛️ Gobyerno / Gov't agencies","📱 Online (Facebook, Marketplace)","📦 Wholesale buyer","✈️ Export / Labas ng bansa"],
+  uniqueProduct: ["🌿 Organiko / No chemicals","🌊 Sariwa / Fresh daily","🏷️ May sariling brand/packaging","💰 Mas mura kaysa sa palengke","📍 Locally grown / Galing dito","⭐ Award-winning / May recognition","🤝 May sertipikasyon (organic, etc.)","📦 Maaaring i-order online"],
+  commonProblems: ["💧 Kakulangan ng tubig / Water supply","☀️ Epekto ng panahon / Weather problems","💰 Kulang sa puhunan / Lack of capital","🚗 Mahirap na daan / Road access","📦 Kulang sa storage / No warehouse","👥 Kulang na miyembro / Low participation","🛒 Walang sapat na buyer / Limited market","⚙️ Sira o kulang na kagamitan","📝 Kulang sa training / skills","💳 Kahirapan sa financing / loans","🌾 Mababang presyo ng produkto","🐛 Sakit ng pananim o hayop / Pest/disease"],
+  dtiHelp: ["📝 Tulong sa pagpaparehistro ng produkto","💼 Training sa bookkeeping/accounting","🤝 Linkage sa mga buyer","💰 Access sa loans / financing","🏷️ Branding at packaging support","📊 Market research","🌐 Social media / online selling training","⚙️ Equipment support","🎓 Technical training / skills","📋 Compliance at legal assistance"]
+};
+
+let selectedLang = "Filipino";
 let currentStep = 0;
 const totalSteps = 7;
-
-const ACTIVITIES = [
-  "Pangisda / Fishing", "Aquaculture (tilapia, bangus, etc.)",
-  "Pagtanom ng mais / Corn farming", "Pagtanom ng gulay / Vegetable farming",
-  "Pagtanom ng prutas / Fruit farming", "Pagtanom ng bigas / Rice farming",
-  "Pagpapalaki ng baboy / Hog raising", "Pagpapalaki ng manok / Poultry",
-  "Pagpapalaki ng baka / Cattle", "Food processing / Pagpoproseso",
-  "Pag-iimbak / Storage & warehousing", "Iba pa / Others"
-];
-
-const BUYER_TYPES = [
-  "Palengke / Public market", "Mga suki (Regular buyers)",
-  "Mga tindahan / Local stores", "Restawran / Restaurants",
-  "Gobyerno / Gov't agencies", "Online (Facebook, Marketplace)",
-  "Wholesale buyer", "Export / Labas ng bansa"
-];
 
 // ══════════════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════════════
 function init() {
-  buildCheckboxes('activity-checks', ACTIVITIES);
-  buildCheckboxes('buyer-checks', BUYER_TYPES);
+  buildChoiceGrid('meeting-freq', CHOICES.meetingFreq);
+  buildChoiceGrid('decision-method', CHOICES.decisionMethod);
+  buildChoiceGrid('decision-authority', CHOICES.decisionAuthority);
+  buildCheckboxes('activity-checks', CHOICES.activities);
+  buildChoiceGrid('morning-choices', CHOICES.morning);
+  buildChoiceGrid('afternoon-choices', CHOICES.afternoon);
+  buildChoiceGrid('weekly-choices', CHOICES.weekly);
+  buildChoiceGrid('fin-mgmt-choices', CHOICES.finMgmt);
+  buildCheckboxes('buyer-checks', CHOICES.buyers);
+  buildChoiceGrid('unique-choices', CHOICES.uniqueProduct);
+  buildCheckboxes('common-problems', CHOICES.commonProblems);
+  buildChoiceGrid('dti-help-choices', CHOICES.dtiHelp);
+
+  // Default officers
+  ['Presidente / President','Vice President','Sekretaryo / Secretary','Treasurer','Auditor'].forEach(pos => addOfficer(pos));
   addEquip(); addEquip(); addEquip();
-  addIncome("Pagbaligya sa produkto", ""); addIncome("Suporta / Subsidyo", "");
-  addExpense("Kuryente / Electricity", ""); addExpense("Gasolina / Fuel", ""); addExpense("Suplay / Materials", "");
+  addIncome('Pagbaligya sa produkto',''); addIncome('Suporta / Subsidyo','');
+  addExpense('Kuryente / Electricity',''); addExpense('Gasolina / Fuel',''); addExpense('Suplay / Materials','');
   addProduct(); addProduct();
-  addProblem(); addProblem(); addProblem();
+  addProblem(); addProblem();
 }
 
-function buildCheckboxes(containerId, items) {
-  const c = document.getElementById(containerId);
+function buildChoiceGrid(id, items) {
+  const c = document.getElementById(id);
+  c.innerHTML = items.map(item => `
+    <div class="choice-chip" onclick="toggleChip(this)">
+      <span class="chip-icon">${item.split(' ')[0]}</span>
+      <span>${item.substring(item.indexOf(' ')+1)}</span>
+    </div>`).join('');
+}
+
+function buildCheckboxes(id, items) {
+  const c = document.getElementById(id);
   c.innerHTML = items.map(item => `
     <label class="check-item" onclick="toggleCheck(this)">
       <input type="checkbox" value="${item}">
       <div class="check-box">✓</div>
-      <span style="font-size:0.88rem">${item}</span>
-    </label>
-  `).join('');
+      <span style="font-size:.85rem">${item}</span>
+    </label>`).join('');
 }
 
+function toggleChip(el) { el.classList.toggle('selected'); }
 function toggleCheck(el) {
   const cb = el.querySelector('input');
   cb.checked = !cb.checked;
   el.classList.toggle('checked', cb.checked);
 }
 
+function getChips(containerId) {
+  return [...document.querySelectorAll(`#${containerId} .choice-chip.selected`)]
+    .map(el => el.innerText.trim());
+}
+function getChecked(containerId) {
+  return [...document.querySelectorAll(`#${containerId} .check-item.checked input`)]
+    .map(el => el.value);
+}
+
+// ══════════════════════════════════════════════════════
+// OFFICER CARDS WITH PHOTO
+// ══════════════════════════════════════════════════════
+let officerCount = 0;
+function addOfficer(defaultPos='') {
+  const id = ++officerCount;
+  const div = document.createElement('div');
+  div.className = 'officer-card';
+  div.id = `officer-${id}`;
+  div.innerHTML = `
+    <div>
+      <div class="photo-upload" onclick="document.getElementById('photo-${id}').click()">
+        <img id="photo-preview-${id}" src="" style="display:none">
+        <div class="photo-hint" id="photo-hint-${id}">📷<br>Mag-upload ng photo</div>
+        <input type="file" id="photo-${id}" accept="image/*" onchange="previewPhoto(${id}, this)">
+      </div>
+      <div style="font-size:.65rem;color:var(--gray);text-align:center;margin-top:4px;cursor:pointer;" onclick="document.getElementById('photo-${id}').click()">Click to change</div>
+    </div>
+    <div>
+      <div class="officer-fields">
+        <div class="field"><label style="font-size:.7rem">Posisyon</label><input type="text" value="${defaultPos}" placeholder="e.g. Presidente"></div>
+        <div class="field"><label style="font-size:.7rem">Buong Pangalan</label><input type="text" placeholder="Pangalan..."></div>
+        <div class="field"><label style="font-size:.7rem">Contact Number</label><input type="text" placeholder="09xx xxx xxxx"></div>
+      </div>
+    </div>
+    <button class="btn-remove-card" onclick="document.getElementById('officer-${id}').remove()">×</button>
+  `;
+  document.getElementById('officers-container').appendChild(div);
+}
+
+function previewPhoto(id, input) {
+  if (!input.files?.[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById(`photo-preview-${id}`);
+    img.src = e.target.result;
+    img.style.display = 'block';
+    document.getElementById(`photo-hint-${id}`).style.display = 'none';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function getOfficers() {
+  const officers = [];
+  document.querySelectorAll('.officer-card').forEach(card => {
+    const inputs = card.querySelectorAll('input[type=text]');
+    const photoImg = card.querySelector('img');
+    if (inputs[1]?.value.trim()) {
+      officers.push({
+        position: inputs[0]?.value || '',
+        name: inputs[1]?.value || '',
+        contact: inputs[2]?.value || '',
+        photo: photoImg?.src && photoImg.style.display !== 'none' ? photoImg.src : null
+      });
+    }
+  });
+  return officers;
+}
+
 // ══════════════════════════════════════════════════════
 // DYNAMIC ROWS
 // ══════════════════════════════════════════════════════
-function addOfficer() {
-  const tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td><input type="text" placeholder="Posisyon..."></td>
-    <td><input type="text" placeholder="Pangalan..."></td>
-    <td><input type="text" placeholder="09xx xxx xxxx"></td>
-  `;
-  document.getElementById('officers-body').appendChild(tr);
-}
-
 function addEquip() {
   const d = document.createElement('div');
-  d.className = 'equip-row';
-  d.innerHTML = `
-    <input type="text" placeholder="e.g. Hand tractor, net, pump...">
-    <input type="text" placeholder="Pangalan ng responsible...">
-    <select>
-      <option value="">-- Kondisyon --</option>
-      <option>Maayo / Good</option>
-      <option>Katamtaman / Fair</option>
-      <option>Sira / Needs repair</option>
-    </select>
-    <button class="btn-remove" onclick="this.parentElement.remove()">×</button>
-  `;
+  d.className = 'dyn-row dyn-row-3';
+  d.innerHTML = `<input type="text" placeholder="e.g. Hand tractor, net..."><input type="text" placeholder="Pangalan ng responsible..."><select><option value="">Kondisyon</option><option>Maayo / Good</option><option>Katamtaman / Fair</option><option>Sira / Needs repair</option></select><button class="btn-remove" onclick="this.parentElement.remove()">×</button>`;
   document.getElementById('equip-rows').appendChild(d);
 }
-
-function addIncome(src='', amt='') {
-  const d = document.createElement('div');
-  d.className = 'fin-row';
-  d.innerHTML = `
-    <input type="text" placeholder="e.g. Pagbaligya sa produkto..." value="${src}">
-    <input type="text" placeholder="Php" value="${amt}">
-    <button class="btn-remove" onclick="this.parentElement.remove()">×</button>
-  `;
+function addIncome(src='',amt='') {
+  const d = document.createElement('div'); d.className = 'dyn-row dyn-row-2';
+  d.innerHTML = `<input type="text" placeholder="Pinagmulan..." value="${src}"><input type="text" placeholder="Php" value="${amt}"><button class="btn-remove" onclick="this.parentElement.remove()">×</button>`;
   document.getElementById('income-rows').appendChild(d);
 }
-
-function addExpense(type='', amt='') {
-  const d = document.createElement('div');
-  d.className = 'fin-row';
-  d.innerHTML = `
-    <input type="text" placeholder="e.g. Gasolina, Kuryente..." value="${type}">
-    <input type="text" placeholder="Php" value="${amt}">
-    <button class="btn-remove" onclick="this.parentElement.remove()">×</button>
-  `;
+function addExpense(t='',a='') {
+  const d = document.createElement('div'); d.className = 'dyn-row dyn-row-2';
+  d.innerHTML = `<input type="text" placeholder="Uri ng gasto..." value="${t}"><input type="text" placeholder="Php" value="${a}"><button class="btn-remove" onclick="this.parentElement.remove()">×</button>`;
   document.getElementById('expense-rows').appendChild(d);
 }
-
 function addProduct() {
-  const d = document.createElement('div');
-  d.className = 'fin-row';
-  d.innerHTML = `
-    <input type="text" placeholder="e.g. Mais, Tilapia, Baboy...">
-    <input type="text" placeholder="Php per kilo/unit">
-    <button class="btn-remove" onclick="this.parentElement.remove()">×</button>
-  `;
+  const d = document.createElement('div'); d.className = 'dyn-row dyn-row-2';
+  d.innerHTML = `<input type="text" placeholder="e.g. Mais, Tilapia..."><input type="text" placeholder="Php/kilo o unit"><button class="btn-remove" onclick="this.parentElement.remove()">×</button>`;
   document.getElementById('product-rows').appendChild(d);
 }
-
 function addProblem() {
   const rows = document.getElementById('problem-rows');
   const n = rows.children.length + 1;
-  const d = document.createElement('div');
-  d.className = 'prob-row';
-  d.innerHTML = `
-    <div class="prob-num">${n}</div>
-    <input type="text" placeholder="Ilarawan ang problema...">
-    <input type="text" placeholder="Nasubukan na...">
-    <button class="btn-remove" onclick="removeProblem(this)">×</button>
-  `;
+  const d = document.createElement('div'); d.className = 'dyn-row dyn-row-prob';
+  d.innerHTML = `<div class="prob-num">${n}</div><input type="text" placeholder="Ilarawan ang problema..."><input type="text" placeholder="Nasubukan na..."><button class="btn-remove" onclick="removeProblem(this)">×</button>`;
   rows.appendChild(d);
 }
-
 function removeProblem(btn) {
   btn.parentElement.remove();
-  // renumber
-  document.querySelectorAll('.prob-num').forEach((el, i) => el.textContent = i+1);
+  document.querySelectorAll('.prob-num').forEach((el,i) => el.textContent = i+1);
+}
+
+function getRows(containerId, type) {
+  const res = [];
+  if (type === 'equip') {
+    document.querySelectorAll(`#${containerId} .dyn-row`).forEach(r => {
+      const ins = r.querySelectorAll('input'); const sel = r.querySelector('select');
+      if (ins[0]?.value.trim()) res.push({ name:ins[0].value, responsible:ins[1]?.value, condition:sel?.value });
+    });
+  } else if (type === '2col') {
+    document.querySelectorAll(`#${containerId} .dyn-row`).forEach(r => {
+      const ins = r.querySelectorAll('input');
+      if (ins[0]?.value.trim()) res.push({ a:ins[0].value, b:ins[1]?.value });
+    });
+  } else if (type === 'prob') {
+    document.querySelectorAll(`#${containerId} .dyn-row`).forEach(r => {
+      const ins = r.querySelectorAll('input');
+      if (ins[0]?.value.trim()) res.push({ problem:ins[0].value, tried:ins[1]?.value });
+    });
+  }
+  return res;
 }
 
 // ══════════════════════════════════════════════════════
-// STEP NAVIGATION
+// AI POLISH
+// ══════════════════════════════════════════════════════
+async function aiPolish(fieldId, context) {
+  const field = document.getElementById(fieldId);
+  const text = field.value.trim();
+  if (!text) { showToast('Ilagay muna ang teksto bago i-polish.'); return; }
+  const btn = field.parentElement.querySelector('.btn-ai-polish');
+  const spinner = document.getElementById(`polish-${fieldId}`);
+  const badge = document.getElementById(`badge-${fieldId}`);
+  btn.disabled = true; spinner.classList.add('visible'); badge.classList.remove('visible');
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 500,
+        system: "You help Filipino SSF cooperative members improve how they articulate information about their cooperative. The input may be in Cebuano, Filipino, Tagalog, or broken English. Your job: rewrite it in clear, professional Filipino/Tagalog that is still easy to understand — keep the meaning exactly the same, don't add facts, just improve the articulation. Return ONLY the improved text, nothing else.",
+        messages: [{ role: "user", content: `Context: This is about the cooperative's ${context}.\n\nOriginal text: "${text}"\n\nPlease rewrite this clearly in Filipino/Tagalog.` }]
+      })
+    });
+    const json = await res.json();
+    const improved = json.content?.[0]?.text?.trim();
+    if (improved) { field.value = improved; badge.classList.add('visible'); }
+  } catch(e) { showToast('Hindi ma-connect sa AI. Subukan ulit.'); }
+  btn.disabled = false; spinner.classList.remove('visible');
+}
+
+// ══════════════════════════════════════════════════════
+// LANGUAGE
+// ══════════════════════════════════════════════════════
+function selectLang(btn) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedLang = btn.dataset.lang;
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
 // ══════════════════════════════════════════════════════
 function goToStep(n) {
-  if (n > currentStep) return; // can only go back via breadcrumb
+  if (n > currentStep) return;
   document.getElementById('step-'+currentStep).classList.remove('active');
   currentStep = n;
   document.getElementById('step-'+currentStep).classList.add('active');
-  updateProgress();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress(); window.scrollTo({top:0,behavior:'smooth'});
 }
-
 function nextStep() {
   if (!validateStep(currentStep)) return;
   if (currentStep === 5) buildReview();
   document.getElementById('step-'+currentStep).classList.remove('active');
   currentStep++;
   document.getElementById('step-'+currentStep).classList.add('active');
-  updateProgress();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress(); window.scrollTo({top:0,behavior:'smooth'});
 }
-
 function prevStep() {
   document.getElementById('step-'+currentStep).classList.remove('active');
   currentStep--;
   document.getElementById('step-'+currentStep).classList.add('active');
-  updateProgress();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress(); window.scrollTo({top:0,behavior:'smooth'});
 }
-
 function updateProgress() {
-  const pct = Math.round(((currentStep + 1) / totalSteps) * 100);
-  document.getElementById('prog').style.width = pct + '%';
-  document.querySelectorAll('.step-label').forEach((el, i) => {
-    el.classList.toggle('active', i === currentStep);
-    el.classList.toggle('done', i < currentStep);
+  document.getElementById('prog').style.width = Math.round(((currentStep+1)/totalSteps)*100)+'%';
+  document.querySelectorAll('.step-label').forEach((el,i) => {
+    el.classList.toggle('active', i===currentStep); el.classList.toggle('done', i<currentStep);
   });
 }
-
-function validateStep(step) {
-  if (step === 0) {
-    if (!document.getElementById('proj-name').value.trim()) {
-      showToast('Ilagay ang pangalan ng inyong SSF Project / Cooperative');
-      document.getElementById('proj-name').focus();
-      return false;
-    }
-  }
+function validateStep(s) {
+  if (s===0 && !document.getElementById('proj-name').value.trim()) { showToast('Ilagay ang pangalan ng inyong SSF Project.'); return false; }
   return true;
 }
 
@@ -1088,166 +979,115 @@ function validateStep(step) {
 // COLLECT DATA
 // ══════════════════════════════════════════════════════
 function collectData() {
-  // Officers
-  const officers = [];
-  document.querySelectorAll('#officers-body tr').forEach(tr => {
-    const cells = tr.querySelectorAll('input');
-    if (cells[1].value.trim()) officers.push({ position: cells[0].value, name: cells[1].value, contact: cells[2].value });
-  });
-
-  // Equipment
-  const equipment = [];
-  document.querySelectorAll('.equip-row').forEach(row => {
-    const ins = row.querySelectorAll('input');
-    const sel = row.querySelector('select');
-    if (ins[0].value.trim()) equipment.push({ name: ins[0].value, responsible: ins[1].value, condition: sel.value });
-  });
-
-  // Income
-  const income = [];
-  document.querySelectorAll('#income-rows .fin-row').forEach(row => {
-    const ins = row.querySelectorAll('input');
-    if (ins[0].value.trim()) income.push({ source: ins[0].value, amount: ins[1].value });
-  });
-
-  // Expenses
-  const expenses = [];
-  document.querySelectorAll('#expense-rows .fin-row').forEach(row => {
-    const ins = row.querySelectorAll('input');
-    if (ins[0].value.trim()) expenses.push({ type: ins[0].value, amount: ins[1].value });
-  });
-
-  // Products
-  const products = [];
-  document.querySelectorAll('#product-rows .fin-row').forEach(row => {
-    const ins = row.querySelectorAll('input');
-    if (ins[0].value.trim()) products.push({ name: ins[0].value, price: ins[1].value });
-  });
-
-  // Activities
-  const activities = [...document.querySelectorAll('#activity-checks .check-item.checked')]
-    .map(el => el.querySelector('input').value);
-
-  // Buyers
-  const buyers = [...document.querySelectorAll('#buyer-checks .check-item.checked')]
-    .map(el => el.querySelector('input').value);
-
-  // Problems
-  const problems = [];
-  document.querySelectorAll('.prob-row').forEach(row => {
-    const ins = row.querySelectorAll('input');
-    if (ins[0].value.trim()) problems.push({ problem: ins[0].value, tried: ins[1].value });
-  });
-
   return {
-    project: {
-      name: v('proj-name'), brgy: v('proj-brgy'), muni: v('proj-muni'),
-      dateEst: v('proj-date'), type: v('proj-type'), description: v('proj-desc')
-    },
+    project: { name:v('proj-name'), brgy:v('proj-brgy'), muni:v('proj-muni'), dateEst:v('proj-date'), type:v('proj-type'), description:v('proj-desc') },
     org: {
-      totalMembers: v('mem-total'), female: v('mem-female'), male: v('mem-male'),
-      officers, decisionProcess: v('decision-process')
+      totalMembers:v('mem-total'), female:v('mem-female'), male:v('mem-male'),
+      officers: getOfficers(),
+      meetingFreq: getChips('meeting-freq'),
+      decisionMethod: getChips('decision-method'),
+      decisionAuthority: getChips('decision-authority'),
+      decisionExtra: v('decision-extra')
     },
     operations: {
-      activities, morning: v('sched-morning'), afternoon: v('sched-afternoon'),
-      endday: v('sched-endday'), equipment
+      activities: getChecked('activity-checks'),
+      morningActivities: getChips('morning-choices'),
+      afternoonActivities: getChips('afternoon-choices'),
+      weeklyActivities: getChips('weekly-choices'),
+      schedExtra: v('sched-extra'),
+      equipment: getRows('equip-rows','equip')
     },
     finances: {
-      income, expenses, management: v('fin-mgmt'), costRecovery: v('cost-recovery')
+      income: getRows('income-rows','2col'),
+      expenses: getRows('expense-rows','2col'),
+      finMgmt: getChips('fin-mgmt-choices'),
+      finExtra: v('fin-extra')
     },
     marketing: {
-      products, buyers, unique: v('mkt-unique'), plan: v('mkt-plan')
+      products: getRows('product-rows','2col'),
+      buyers: getChecked('buyer-checks'),
+      uniqueFeatures: getChips('unique-choices'),
+      mktPlan: v('mkt-plan')
     },
     problems: {
-      challenges: problems, dtiHelp: v('dti-help'), selfSolution: v('self-solution'),
-      extra: v('extra-info')
-    }
+      commonProblems: getChecked('common-problems'),
+      challenges: getRows('problem-rows','prob'),
+      dtiHelpChoices: getChips('dti-help-choices'),
+      dtiExtra: v('dti-extra')
+    },
+    language: selectedLang
   };
 }
-
-function v(id) { return (document.getElementById(id)||{}).value || ''; }
+function v(id) { return (document.getElementById(id)||{}).value||''; }
 
 // ══════════════════════════════════════════════════════
-// BUILD REVIEW
+// REVIEW
 // ══════════════════════════════════════════════════════
 function buildReview() {
   const d = collectData();
-  const html = `
-    <div class="review-section">
-      <div class="review-section-header">📋 Impormasyon sa Proyekto</div>
-      <div class="review-section-body">
-        <div class="review-kv"><span class="review-k">Pangalan:</span><span class="review-v">${d.project.name||'—'}</span></div>
-        <div class="review-kv"><span class="review-k">Lokasyon:</span><span class="review-v">${[d.project.brgy,d.project.muni].filter(Boolean).join(', ')||'—'}</span></div>
-        <div class="review-kv"><span class="review-k">Uri:</span><span class="review-v">${d.project.type||'—'}</span></div>
-        <div class="review-kv"><span class="review-k">Natukod:</span><span class="review-v">${d.project.dateEst||'—'}</span></div>
-      </div>
-    </div>
-    <div class="review-section">
-      <div class="review-section-header">👥 Organisasyon</div>
-      <div class="review-section-body">
-        <div class="review-kv"><span class="review-k">Miyembro:</span><span class="review-v">${d.org.totalMembers||'—'} total (${d.org.female||'?'} babaye, ${d.org.male||'?'} lalaki)</span></div>
-        <div class="review-kv"><span class="review-k">Opisyal:</span><span class="review-v">${d.org.officers.map(o=>o.position+': '+o.name).join(' | ')||'—'}</span></div>
-      </div>
-    </div>
-    <div class="review-section">
-      <div class="review-section-header">⚙️ Operasyon</div>
-      <div class="review-section-body">
-        <div class="review-kv"><span class="review-k">Aktibidad:</span><span class="review-v">${d.operations.activities.join(', ')||'—'}</span></div>
-        <div class="review-kv"><span class="review-k">Kagamitan:</span><span class="review-v">${d.operations.equipment.map(e=>e.name).join(', ')||'—'}</span></div>
-      </div>
-    </div>
-    <div class="review-section">
-      <div class="review-section-header">💰 Panalapi</div>
-      <div class="review-section-body">
-        <div class="review-kv"><span class="review-k">Kita:</span><span class="review-v">${d.finances.income.map(i=>i.source+(i.amount?' (Php '+i.amount+')'  :'')).join(', ')||'—'}</span></div>
-        <div class="review-kv"><span class="review-k">Gasto:</span><span class="review-v">${d.finances.expenses.map(e=>e.type+(e.amount?' (Php '+e.amount+')':'')).join(', ')||'—'}</span></div>
-      </div>
-    </div>
-    <div class="review-section">
-      <div class="review-section-header">🛒 Marketing</div>
-      <div class="review-section-body">
-        <div class="review-kv"><span class="review-k">Produkto:</span><span class="review-v">${d.marketing.products.map(p=>p.name+(p.price?' @ Php '+p.price:'')).join(', ')||'—'}</span></div>
-        <div class="review-kv"><span class="review-k">Buyers:</span><span class="review-v">${d.marketing.buyers.join(', ')||'—'}</span></div>
-      </div>
-    </div>
-    <div class="review-section">
-      <div class="review-section-header">🔧 Mga Problema</div>
-      <div class="review-section-body">
-        ${d.problems.challenges.map((p,i)=>`<div class="review-kv"><span class="review-k">Problema ${i+1}:</span><span class="review-v">${p.problem}</span></div>`).join('')||'<span style="color:var(--gray)">Walang naipasok</span>'}
-      </div>
-    </div>
-  `;
-  document.getElementById('review-content').innerHTML = html;
+  document.getElementById('review-content').innerHTML = `
+    <div class="review-section"><div class="review-head">📋 Proyekto</div><div class="review-body">
+      <div class="review-kv"><span class="review-k">Pangalan:</span><span class="review-v">${d.project.name||'—'}</span></div>
+      <div class="review-kv"><span class="review-k">Lokasyon:</span><span class="review-v">${[d.project.brgy,d.project.muni].filter(Boolean).join(', ')||'—'}</span></div>
+      <div class="review-kv"><span class="review-k">Uri:</span><span class="review-v">${d.project.type||'—'}</span></div>
+    </div></div>
+    <div class="review-section"><div class="review-head">👥 Organisasyon</div><div class="review-body">
+      <div class="review-kv"><span class="review-k">Miyembro:</span><span class="review-v">${d.org.totalMembers||'—'} (${d.org.female||'?'}F / ${d.org.male||'?'}M)</span></div>
+      <div class="review-kv"><span class="review-k">Opisyal:</span><span class="review-v">${d.org.officers.map(o=>o.position+': '+o.name).join(' | ')||'—'}</span></div>
+      <div class="review-kv"><span class="review-k">Pagpupulong:</span><span class="review-v">${d.org.meetingFreq.join(', ')||'—'}</span></div>
+    </div></div>
+    <div class="review-section"><div class="review-head">⚙️ Operasyon</div><div class="review-body">
+      <div class="review-kv"><span class="review-k">Aktibidad:</span><span class="review-v">${d.operations.activities.join(', ')||'—'}</span></div>
+      <div class="review-kv"><span class="review-k">Kagamitan:</span><span class="review-v">${d.operations.equipment.map(e=>e.name).join(', ')||'—'}</span></div>
+    </div></div>
+    <div class="review-section"><div class="review-head">💰 Panalapi</div><div class="review-body">
+      <div class="review-kv"><span class="review-k">Kita:</span><span class="review-v">${d.finances.income.map(i=>i.a+(i.b?' (Php '+i.b+')':'')).join(', ')||'—'}</span></div>
+      <div class="review-kv"><span class="review-k">Pamamahala:</span><span class="review-v">${d.finances.finMgmt.join(', ')||'—'}</span></div>
+    </div></div>
+    <div class="review-section"><div class="review-head">🛒 Marketing</div><div class="review-body">
+      <div class="review-kv"><span class="review-k">Produkto:</span><span class="review-v">${d.marketing.products.map(p=>p.a+(p.b?' @ Php '+p.b:'')).join(', ')||'—'}</span></div>
+      <div class="review-kv"><span class="review-k">Buyers:</span><span class="review-v">${d.marketing.buyers.join(', ')||'—'}</span></div>
+    </div></div>
+    <div class="review-section"><div class="review-head">🔧 Problema</div><div class="review-body">
+      <div class="review-kv"><span class="review-k">Karaniwang:</span><span class="review-v">${d.problems.commonProblems.join(', ')||'—'}</span></div>
+      <div class="review-kv"><span class="review-k">DTI Help:</span><span class="review-v">${d.problems.dtiHelpChoices.join(', ')||'—'}</span></div>
+    </div></div>`;
 }
 
 // ══════════════════════════════════════════════════════
-// GENERATE MOP VIA CLAUDE API
+// GENERATE MOP — STREAMING
 // ══════════════════════════════════════════════════════
+function stripEmoji(str) {
+  return str.replace(/[\u{1F000}-\u{1FFFF}]|[\u{2600}-\u{27BF}]|[\u{1F300}-\u{1F9FF}]|[\u2700-\u27BF]|[\uFE00-\uFE0F]|[\u200d]|[\u{1F1E0}-\u{1F1FF}]/gu,'').trim();
+}
+function cleanChips(arr) { return arr.map(stripEmoji).filter(Boolean); }
+
 async function generateMOP() {
   const data = collectData();
   const btn = document.getElementById('gen-btn');
-  btn.disabled = true;
-  btn.textContent = '⏳ Ginagawa...';
+  btn.disabled = true; btn.textContent = '⏳ Ginagawa...';
 
   document.getElementById('steps-wrap').style.display = 'none';
-  const panel = document.getElementById('output-panel');
-  panel.classList.add('visible');
+  document.getElementById('output-panel').classList.add('visible');
   document.getElementById('loading').classList.add('visible');
   document.getElementById('mop-output').innerHTML = '';
-  document.getElementById('mop-subtitle').textContent = `${data.project.name} — Hinihintay ang MOP...`;
+  document.getElementById('mop-subtitle').textContent = `${data.project.name}`;
+  document.getElementById('lang-badge').textContent = data.language;
 
   const msgs = [
-    "Sinasaliksik ang inyong impormasyon...",
-    "Isinusulat ang Manual of Operations...",
-    "Binubuo ang mga seksyon...",
+    "Binabasa ang inyong impormasyon...",
+    "Sinusulat ang Seksyon 1-2...",
+    "Ginagawa ang Seksyon 3-4 (Operasyon, Kagamitan)...",
+    "Sinusulat ang Seksyon 5-6 (Pera, Marketing)...",
+    "Tinatapos ang Seksyon 7-8...",
     "Halos tapos na..."
   ];
   let mi = 0;
-  const msgInterval = setInterval(() => {
-    document.getElementById('loading-msg').textContent = msgs[mi++ % msgs.length];
-  }, 2500);
+  const iv = setInterval(() => {
+    document.getElementById('loading-msg').textContent = msgs[Math.min(mi++, msgs.length-1)];
+  }, 3000);
 
-  const prompt = buildPrompt(data);
+  let rawText = '';
 
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -1255,173 +1095,919 @@ async function generateMOP() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "claude-sonnet-4-20250514",
-        max_tokens: 4000,
-        system: `You are an expert in writing Manuals of Operations for Filipino SSF (Sustainable/Small Farmers and Fishers Fund) cooperatives under the Department of Trade and Industry (DTI). You write clear, simple, practical manuals that are easy to understand even for members with basic literacy. Write in a mix of Filipino and simple English. Use headings, tables, and bullet points to make the content scannable. Always be warm, respectful, and encouraging in tone.`,
-        messages: [{ role: "user", content: prompt }]
+        max_tokens: 8000,
+        stream: true,
+        system: buildSystemPrompt(data.language),
+        messages: [{ role: "user", content: buildPrompt(data) }]
       })
     });
 
-    clearInterval(msgInterval);
+    clearInterval(iv);
     document.getElementById('loading').classList.remove('visible');
 
-    const json = await res.json();
-    const raw = json.content?.[0]?.text || "Error: Walang naibigay na output.";
-    const html = markdownToHTML(raw);
-    document.getElementById('mop-output').innerHTML = html;
-    document.getElementById('mop-subtitle').textContent = `${data.project.name} — Natapos na ang MOP!`;
+    const out = document.getElementById('mop-output');
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const payload = line.slice(6).trim();
+        if (payload === '[DONE]') break;
+        try {
+          const evt = JSON.parse(payload);
+          if (evt.type === 'content_block_delta' && evt.delta?.type === 'text_delta') {
+            rawText += evt.delta.text;
+            out.innerHTML = mdToHTML(rawText);
+          }
+        } catch {}
+      }
+    }
+
+    // Final clean render
+    out.innerHTML = mdToHTML(rawText);
+    document.getElementById('mop-subtitle').textContent = `${data.project.name} — Tapos na! 🎉`;
     window.scrollTo({ top: document.getElementById('output-panel').offsetTop - 20, behavior: 'smooth' });
 
-  } catch (err) {
-    clearInterval(msgInterval);
+  } catch(e) {
+    clearInterval(iv);
     document.getElementById('loading').classList.remove('visible');
-    document.getElementById('mop-output').innerHTML = `<p style="color:red">Error: ${err.message}. Subukan ulit.</p>`;
+    document.getElementById('mop-output').innerHTML = `<div style="color:var(--red);padding:20px;background:var(--red-light);border-radius:8px;"><strong>Error:</strong> ${e.message}<br><small>I-check ang internet connection tapos subukan ulit.</small></div>`;
   }
 
-  btn.disabled = false;
-  btn.textContent = '🔄 I-generate muli';
+  btn.disabled = false; btn.textContent = '🔄 I-generate ulit';
 }
 
+// ══════════════════════════════════════════════════════
+// SYSTEM PROMPT — language-specific, role-specific
+// ══════════════════════════════════════════════════════
+function buildSystemPrompt(lang) {
+  const voice = {
+    Filipino: `Ikaw ay isang dalubhasang manunulat ng Manual of Operations para sa mga SSF (Small Farmers and Fishers) kooperatibo ng Pilipinas sa ilalim ng DTI.
+
+ESTILO NG PAGSULAT:
+- Gumamit ng simpleng Filipino/Tagalog na maiintindihan ng miyembro kahit elementarya lang ang natapos
+- Maigsi ang mga pangungusap — maximum 2 linya bawat pangungusap
+- Panatilihing mainit, magalang, at nakakaengganyong tono
+- Gamitin ang "tayo" at "ating" para sa sama-samang pagmamay-ari
+- Huwag gumamit ng jargon — kung kailangan ang teknikal na salita, ipaliwanag kaagad
+
+FORMAT:
+- Gumamit ng markdown: # para sa pamagat, ## para sa seksyon, ### para sa subseksyon
+- Gumamit ng mga talahanayan (tables) para sa listahan ng kagamitan, opisyal, kita/gastos, at produkto
+- Gumamit ng bullet points para sa mga hakbang at patakaran
+- Gumamit ng numbered list para sa mga proseso na sunud-sunod
+- Magdagdag ng linya (---) sa pagitan ng mga pangunahing seksyon`,
+
+    Cebuano: `Ikaw usa ka eksperto sa pagsulat og Manual of Operations para sa mga SSF (Small Farmers and Fishers) kooperatibo sa Pilipinas ubos sa DTI.
+
+ESTILO SA PAGSULAT:
+- Gamita ang klaro, simple nga Cebuano/Bisaya nga masabtan sa mga miyembro bisan elementarya lang ang natapos nila
+- Mubo ang mga sentence — maximum 2 linya matag sentence
+- Mainit, magatambok, ug nakadasig ang tono — magamit ang "kita" ug "atong"
+- Ayaw gamita ang lisud nga mga pulong — kung kinahanglan, ipaliwanag dayon
+
+FORMAT:
+- Gamita ang markdown: # para sa titulo, ## para sa seksyon, ### para sa subseksyon
+- Gamita ang mga lamesa (tables) para sa lista sa kagamitan, opisyal, kita/gasto, ug produkto
+- Gamita ang bullet points para sa mga lakang ug patakaran
+- Gamita ang numbered list para sa mga proseso nga sunod-sunod
+- Magbutang og linya (---) tali sa mga punoan nga seksyon`,
+
+    English: `You are an expert writer of Manuals of Operations for Filipino SSF (Small Farmers and Fishers) cooperatives under the Department of Trade and Industry (DTI).
+
+WRITING STYLE:
+- Use plain, simple English that can be understood by members with basic literacy
+- Short sentences — maximum 2 lines per sentence
+- Warm, respectful, encouraging tone — use "we" and "our" for collective ownership
+- Avoid technical jargon; if a term is needed, explain it immediately
+
+FORMAT:
+- Use markdown: # for title, ## for sections, ### for subsections
+- Use tables for equipment lists, officer lists, income/expense summaries, and product lists
+- Use bullet points for steps and policies
+- Use numbered lists for sequential processes
+- Add a horizontal rule (---) between major sections`
+  };
+
+  return voice[lang] + `
+
+CRITICAL RULES:
+1. Write EVERY section in full — do not truncate or summarize
+2. If information is missing for a part, write [PUNAN DITO] as placeholder — do not skip the section
+3. Include actual data from the inputs — names, amounts, products — not generic examples
+4. Each section must be self-contained — a farmer should be able to read Section 3 alone and understand their daily workflow
+5. The output is a REAL working document, not a template draft`;
+}
+
+// ══════════════════════════════════════════════════════
+// PROMPT BUILDER — structured, data-rich
+// ══════════════════════════════════════════════════════
 function buildPrompt(d) {
-  const officersList = d.org.officers.map(o => `- ${o.position}: ${o.name} (${o.contact||'walang contact'})`).join('\n');
-  const equipList = d.operations.equipment.map(e => `- ${e.name} | Responsible: ${e.responsible||'—'} | Condition: ${e.condition||'—'}`).join('\n');
-  const incomeList = d.finances.income.map(i => `- ${i.source}: Php ${i.amount||'hindi naibigay'}/month`).join('\n');
-  const expenseList = d.finances.expenses.map(e => `- ${e.type}: Php ${e.amount||'hindi naibigay'}/month`).join('\n');
-  const productList = d.marketing.products.map(p => `- ${p.name} @ Php ${p.price||'—'}`).join('\n');
-  const problemList = d.problems.challenges.map((p,i) => `${i+1}. Problema: ${p.problem} | Nasubukan na: ${p.tried||'wala pang nasubukan'}`).join('\n');
+  const lang = d.language;
+
+  // Clean all chip values (remove emoji for cleaner AI processing)
+  const meetingFreq    = cleanChips(d.org.meetingFreq).join(', ') || 'not specified';
+  const decisionMethod = cleanChips(d.org.decisionMethod).join(', ') || 'not specified';
+  const decisionAuth   = cleanChips(d.org.decisionAuthority).join(', ') || 'not specified';
+  const morningActs    = cleanChips(d.operations.morningActivities).join(', ') || 'not specified';
+  const afternoonActs  = cleanChips(d.operations.afternoonActivities).join(', ') || 'not specified';
+  const weeklyActs     = cleanChips(d.operations.weeklyActivities).join(', ') || 'not specified';
+  const finMgmt        = cleanChips(d.finances.finMgmt).join(', ') || 'not specified';
+  const uniqueFeatures = cleanChips(d.marketing.uniqueFeatures).join(', ') || 'not specified';
+  const commonProbs    = cleanChips(d.problems.commonProblems).join(', ') || 'not specified';
+  const dtiHelp        = cleanChips(d.problems.dtiHelpChoices).join(', ') || 'not specified';
+  const buyers         = cleanChips(d.marketing.buyers).join(', ') || 'not specified';
+  const activities     = cleanChips(d.operations.activities).join(', ') || 'not specified';
+
+  // Build structured tables
+  const officerRows = d.org.officers.length
+    ? d.org.officers.map(o => `| ${o.position} | ${o.name} | ${o.contact || '[PUNAN DITO]'} |`).join('\n')
+    : '| [PUNAN DITO] | [PUNAN DITO] | [PUNAN DITO] |';
+
+  const equipRows = d.operations.equipment.length
+    ? d.operations.equipment.map(e => `| ${e.name} | ${e.responsible || '[PUNAN DITO]'} | ${e.condition || '[PUNAN DITO]'} |`).join('\n')
+    : '| [PUNAN DITO] | [PUNAN DITO] | [PUNAN DITO] |';
+
+  const incomeRows = d.finances.income.length
+    ? d.finances.income.map(i => `| ${i.a} | Php ${i.b || '[PUNAN DITO]'} |`).join('\n')
+    : '| [PUNAN DITO] | Php [PUNAN DITO] |';
+
+  const expenseRows = d.finances.expenses.length
+    ? d.finances.expenses.map(e => `| ${e.a} | Php ${e.b || '[PUNAN DITO]'} |`).join('\n')
+    : '| [PUNAN DITO] | Php [PUNAN DITO] |';
+
+  const totalIncome  = d.finances.income.reduce((s,i) => s + (parseFloat(i.b)||0), 0);
+  const totalExpense = d.finances.expenses.reduce((s,e) => s + (parseFloat(e.b)||0), 0);
+  const netMonthly   = totalIncome - totalExpense;
+
+  const productRows = d.marketing.products.length
+    ? d.marketing.products.map(p => `| ${p.a} | Php ${p.b || '[PUNAN DITO]'} |`).join('\n')
+    : '| [PUNAN DITO] | Php [PUNAN DITO] |';
+
+  const problemRows = d.problems.challenges.length
+    ? d.problems.challenges.map((p,i) => `| ${i+1} | ${p.problem} | ${p.tried || 'Hindi pa nasubukan'} |`).join('\n')
+    : '';
+
+  const location = [d.project.brgy, d.project.muni].filter(Boolean).join(', ') || '[PUNAN DITO]';
 
   return `
-Sumulat ng isang kumpletong Manual of Operations para sa SSF Project na ito batay sa impormasyong ibinibigay. Gamitin ang format na HTML-compatible markdown (headers, tables, bullet lists). Isulat ito sa simpleng Filipino/Bisaya at English mix na maiintindihan ng mga miyembro kahit may basic literacy lang.
+Using all the cooperative data below, write a COMPLETE, DETAILED Manual of Operations in ${lang}.
+Write every section in full. Use the actual names, numbers, and details provided.
 
-=== IMPORMASYON SA PROYEKTO ===
-Pangalan: ${d.project.name}
-Lokasyon: ${[d.project.brgy, d.project.muni].filter(Boolean).join(', ') || 'hindi naibigay'}
-Uri ng Proyekto: ${d.project.type || 'hindi naibigay'}
-Petsa ng Pagtatatag: ${d.project.dateEst || 'hindi naibigay'}
-Deskripsyon: ${d.project.description || 'hindi naibigay'}
+═══════════════════════════════════
+COOPERATIVE DATA
+═══════════════════════════════════
 
-=== ORGANISASYON ===
-Kabuuang Miyembro: ${d.org.totalMembers || '—'} (Babaye: ${d.org.female||'—'}, Lalaki: ${d.org.male||'—'})
-Mga Opisyal:
-${officersList || '(walang naibigay)'}
-Proseso ng Pagdesisyon: ${d.org.decisionProcess || 'hindi naibigay'}
+PROJECT:
+- Name: ${d.project.name}
+- Location: ${location}
+- Type: ${d.project.type || '[PUNAN DITO]'}
+- Date Established: ${d.project.dateEst || '[PUNAN DITO]'}
+- Description: ${d.project.description || '[PUNAN DITO]'}
 
-=== OPERASYON ===
-Mga Aktibidad: ${d.operations.activities.join(', ') || 'hindi naibigay'}
-Umaga: ${d.operations.morning || 'hindi naibigay'}
-Hapon: ${d.operations.afternoon || 'hindi naibigay'}
-Katapusan ng Araw: ${d.operations.endday || 'hindi naibigay'}
-Mga Kagamitan:
-${equipList || '(walang naibigay)'}
+MEMBERSHIP:
+- Total Members: ${d.org.totalMembers || '[PUNAN DITO]'} (Female: ${d.org.female || '?'}, Male: ${d.org.male || '?'})
+- Officers:
+| Position | Name | Contact |
+|---|---|---|
+${officerRows}
+- Meeting Frequency: ${meetingFreq}
+- Decision-Making: ${decisionMethod}
+- Final Authority: ${decisionAuth}
+- Additional: ${d.org.decisionExtra || 'none'}
 
-=== PANALAPI ===
-Mga Pinagkukunan ng Kita:
-${incomeList || '(walang naibigay)'}
-Mga Gastusin:
-${expenseList || '(walang naibigay)'}
-Pamamahala ng Pera: ${d.finances.management || 'hindi naibigay'}
-Cost Recovery: ${d.finances.costRecovery || 'hindi naibigay'}
+OPERATIONS:
+- Type of Activities: ${activities}
+- Morning Routine: ${morningActs}
+- Afternoon Routine: ${afternoonActs}
+- Weekly Tasks: ${weeklyActs}
+- Additional Schedule Notes: ${d.operations.schedExtra || 'none'}
+- Equipment:
+| Equipment/Tool | Responsible Person | Condition |
+|---|---|---|
+${equipRows}
 
-=== MARKETING ===
-Mga Produkto:
-${productList || '(walang naibigay)'}
-Mga Buyer: ${d.marketing.buyers.join(', ') || 'hindi naibigay'}
-Natatanging Katangian: ${d.marketing.unique || 'hindi naibigay'}
-Marketing Plan: ${d.marketing.plan || 'hindi naibigay'}
+FINANCES:
+- Income Sources:
+| Source | Monthly Amount |
+|---|---|
+${incomeRows}
+| **TOTAL INCOME** | **Php ${totalIncome.toLocaleString()}** |
+- Expenses:
+| Expense | Monthly Amount |
+|---|---|
+${expenseRows}
+| **TOTAL EXPENSES** | **Php ${totalExpense.toLocaleString()}** |
+- Net Monthly: Php ${netMonthly.toLocaleString()} ${netMonthly >= 0 ? '(surplus)' : '(deficit)'}
+- Financial Practices: ${finMgmt}
+- Additional: ${d.finances.finExtra || 'none'}
 
-=== MGA PROBLEMA AT SOLUSYON ===
-${problemList || '(walang naibigay)'}
-Gusto mula sa DTI: ${d.problems.dtiHelp || 'hindi naibigay'}
-Self-solution: ${d.problems.selfSolution || 'hindi naibigay'}
-Dagdag na impormasyon: ${d.problems.extra || 'wala'}
+MARKETING:
+- Products:
+| Product | Price |
+|---|---|
+${productRows}
+- Buyers/Channels: ${buyers}
+- What Makes Products Unique: ${uniqueFeatures}
+- Marketing Plan: ${d.marketing.mktPlan || '[PUNAN DITO]'}
 
-=== ISTRUKTURA NG MANUAL ===
-Isulat ang MOP na may mga sumusunod na seksyon. Para sa bawat seksyon, gamitin ang aktwal na datos sa itaas. Kung walang datos para sa isang bahagi, gumawa ng reasonable na template/placeholder na may [PUNO DITO] marker.
+PROBLEMS & SUPPORT NEEDED:
+- Common Challenges: ${commonProbs}
+${problemRows ? `- Specific Issues:\n| # | Problem | What Was Tried |\n|---|---|---|\n${problemRows}` : ''}
+- DTI Support Requested: ${dtiHelp}
+- Additional: ${d.problems.dtiExtra || 'none'}
+
+═══════════════════════════════════
+WRITE THE MANUAL NOW
+═══════════════════════════════════
+
+Write the full Manual of Operations. Each section must be complete and detailed.
 
 # MANUAL OF OPERATIONS
-## ${d.project.name}
-(Lokasyon, Uri, Petsa)
+# ${d.project.name.toUpperCase()}
+*${location} | ${d.project.type || 'SSF Project'} | Established: ${d.project.dateEst || '[PUNAN DITO]'}*
 
-## Seksyon 1: Tungkol sa Proyekto
-(Pangalan, lokasyon, uri, kasaysayan, layunin)
+---
 
-## Seksyon 2: Istruktura ng Organisasyon
-(Org chart description, listahan ng opisyal at kanilang mga responsibilidad, proseso ng pagdesisyon)
+## SEKSYON 1: TUNGKOL SA AMING KOOPERATIBO
 
-## Seksyon 3: Pang-araw-araw na Operasyon
-(Schedule, step-by-step workflow, seasonal activities kung applicable)
+Write 2-3 paragraphs covering:
+- The full name, location, and when it was established
+- What the cooperative does (based on the description and activities provided)
+- The vision: what the cooperative wants to achieve in the future
+- The mission: how they plan to achieve it (based on the project type and activities)
 
-## Seksyon 4: Mga Kagamitan at Pasilidad
-(Listahan, may responsible person, maintenance guide)
+---
 
-## Seksyon 5: Pamamahala ng Panalapi
-(Paano natatanggap ang kita, paano ginagastos, sino ang humahawak, cost recovery system, simple na bookkeeping guide)
+## SEKSYON 2: ISTRUKTURA NG ORGANISASYON
 
-## Seksyon 6: Marketing at Pagbebenta
-(Mga produkto at presyo, mga buyer, marketing strategy, paano mapapabuti ang benta)
+Write this subsection:
 
-## Seksyon 7: Pagsugpo ng mga Problema
-(Listahan ng mga karaniwang problema at solusyon, kung sino ang tatawagan para sa tulong)
+### Mga Opisyal at Kanilang Tungkulin
 
-## Seksyon 8: Mga Patakaran at Alituntunin
-(Simpleng house rules batay sa impormasyong naibigay — attendance, accountability, financial controls)
+Write a proper table of all officers with their specific responsibilities. For each officer position, write 2-3 specific duties based on their role (e.g., Presidente leads meetings and represents the cooperative; Treasurer handles all money and keeps the cash book).
 
-Gawin itong praktikal, warm in tone, at madaling sundan. Isama ang mga simpleng talahanayan (tables) kung applicable. Isulat ito para sa mga miyembro na maaaring mayroon lang elementary education.
+| Posisyon | Pangalan | Mga Responsibilidad |
+|---|---|---|
+(fill based on officers provided)
+
+### Mga Karapatan at Tungkulin ng Miyembro
+
+Write 4-5 specific rights and 4-5 specific duties of regular members based on the cooperative type.
+
+### Proseso ng Pagdesisyon
+
+Write a clear, step-by-step explanation of how decisions are made, using the decision method and authority data provided. Include:
+- How regular meetings are conducted (frequency: ${meetingFreq})
+- How votes are taken (method: ${decisionMethod})
+- What happens in emergencies
+- How member feedback is collected
+
+---
+
+## SEKSYON 3: PANG-ARAW-ARAW NA OPERASYON
+
+### Pang-araw-araw na Iskedyul
+
+Write a detailed daily schedule table based on morning/afternoon activities:
+
+| Oras | Aktibidad | Sino ang Responsable |
+|---|---|---|
+(fill with morning and afternoon activities, typical times for this type of cooperative)
+
+### Lingguhano/Buwanang Iskedyul
+
+Write a weekly/monthly schedule based on the weekly activities provided.
+
+### Hakbang-hakbang na Proseso
+
+Write numbered step-by-step procedures for the MAIN activity of this cooperative (based on project type: ${d.project.type}). For example, if aquaculture: steps from feeding to harvest to selling. If crop farming: from planting to harvest. Be specific.
+
+---
+
+## SEKSYON 4: MGA KAGAMITAN AT PASILIDAD
+
+### Listahan ng Kagamitan
+
+Write the equipment table with maintenance details:
+
+| Kagamitan | Responsable | Kondisyon | Paano Gamitin | Maintenance (Gaano Kadalas) |
+|---|---|---|---|---|
+(expand from equipment data, add usage and maintenance frequency for each)
+
+### Pamamaraan kung May Sirang Kagamitan
+
+Write a clear 4-step procedure: (1) who to report to, (2) how damage is assessed, (3) who approves repair, (4) how cost is covered.
+
+---
+
+## SEKSYON 5: PAMAMAHALA NG PANALAPI
+
+### Buod ng Kita at Gastos
+
+Write the income/expense summary tables with the actual figures provided.
+
+### Proseso ng Pagkolekta ng Kita
+
+Write a numbered procedure for how income is received, who handles it, and how it is recorded.
+
+### Proseso ng Pag-apruba ng Gastos
+
+Write a clear approval process: who can approve small purchases, who approves large ones, what documentation is needed.
+
+### Simpleng Gabay sa Bookkeeping
+
+Write a practical, easy-to-follow guide for the Treasurer on daily recording. Include what to write in the cash book each day.
+
+### Sistema ng Cost Recovery
+
+Based on net monthly figure of Php ${netMonthly.toLocaleString()}, write recommendations for how the cooperative sustains itself financially. If deficit, note what improvements are needed.
+
+---
+
+## SEKSYON 6: MARKETING AT PAGBEBENTA
+
+### Mga Produkto at Presyo
+
+Write the product table with prices. Add suggested packaging and shelf life information based on the product type.
+
+| Produkto | Presyo | Dami sa Bawat Harvest/Cycle | Packaging |
+|---|---|---|---|
+(expand from products provided)
+
+### Mga Buyer at Paraan ng Pagbebenta
+
+For each buyer channel (${buyers}), write HOW the cooperative reaches them, the typical terms, and how to maintain the relationship.
+
+### Ano ang Espesyal sa Aming Produkto
+
+Write a clear marketing message based on unique features: ${uniqueFeatures}. Write this as something the cooperative can say to buyers.
+
+### Plano para sa Mas Mataas na Kita
+
+Based on marketing plan and DTI support requested, write 3-5 concrete, actionable steps the cooperative can take in the next 6-12 months to increase sales.
+
+---
+
+## SEKSYON 7: PAGTUGON SA MGA HAMON AT PROBLEMA
+
+For each problem identified (${commonProbs}), write a specific solution table:
+
+| Problema | Posibleng Sanhi | Hakbang para Malutas | Sino ang Tutulong |
+|---|---|---|---|
+(cover each common problem identified, plus the specific challenges)
+
+### Kung Kailan Humingi ng Tulong sa DTI
+
+Write a clear guide on what types of problems need DTI involvement. Include contact/escalation procedure.
+
+---
+
+## SEKSYON 8: MGA PATAKARAN AT ALITUNTUNIN
+
+Write clear, numbered policies for each of these areas:
+
+### Patungkol sa Pagdalo at Pakikilahok
+(Attendance rules, meeting obligations, consequences of absence)
+
+### Patungkol sa Pera at Pinansyal
+(Who handles money, documentation required, sanctions for misuse)
+
+### Patungkol sa Mga Kagamitan
+(Proper use, care, liability for damage)
+
+### Patungkol sa Pakikipag-ugnayan sa DTI at Ibang Ahensya
+(How the cooperative formally communicates with DTI, reporting obligations)
+
+### Mga Parusa at Disiplina
+(What happens for rule violations — be specific but fair)
+
+### Pagbabago ng Manual
+(How this manual can be updated: who proposes, how it is approved)
+
+---
+
+*Inihanda ng: DTI Resource Person — Dr. Franch Maverick A. Lorilla, DEng, PECE | May 2026*
+*Nilagdaan at tinanggap ng: ${d.project.name}*
 `;
 }
 
 // ══════════════════════════════════════════════════════
-// MARKDOWN TO HTML (simple)
+// MARKDOWN → HTML — robust parser using marked.js CDN
 // ══════════════════════════════════════════════════════
-function markdownToHTML(md) {
-  return md
+function mdToHTML(md) {
+  // Inline marked.js-style parsing — robust, handles all edge cases
+  if (typeof marked !== 'undefined') {
+    return marked.parse(md);
+  }
+  // Fallback: manual parser
+  let html = md;
+
+  // Escape HTML in non-code contexts
+  // Tables first (most complex)
+  html = html.replace(/^(\|.+\|\n?)+/gm, (block) => {
+    const lines = block.trim().split('\n').filter(l => l.trim());
+    if (lines.length < 2) return block;
+    let out = '<table>';
+    lines.forEach((line, idx) => {
+      if (/^\|[\s\-:|]+\|/.test(line)) return; // skip separator
+      const cells = line.split('|').slice(1,-1).map(c => c.trim());
+      const tag = idx === 0 ? 'th' : 'td';
+      out += '<tr>' + cells.map(c => `<${tag}>${c}</${tag}>`).join('') + '</tr>';
+    });
+    out += '</table>';
+    return out;
+  });
+
+  // Headers
+  html = html
     .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    .replace(/^## (.+)$/gm, '<h2>$2</h2>'.replace('$2','$1'))
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/^---$/gm, '<hr>')
-    .replace(/^\| (.+) \|$/gm, (match) => {
-      const cells = match.split('|').filter(c => c.trim() && !c.match(/^[\s\-:]+$/));
-      return '<tr>' + cells.map(c => `<td>${c.trim()}</td>`).join('') + '</tr>';
-    })
-    .replace(/(<tr>.*<\/tr>\n?)+/g, (match) => `<table>${match}</table>`)
-    .replace(/^\|\s*[-:]+\s*\|.*/gm, '')  // remove separator rows
-    .replace(/^- (.+)$/gm, '<li>$1</li>')
-    .replace(/(<li>.*<\/li>\n?)+/g, (match) => `<ul>${match}</ul>`)
-    .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
-    .replace(/\n\n/g, '</p><p>')
-    .replace(/^(?!<[huptl])/gm, '')
-    .split('\n').map(line => {
-      if (!line.match(/^</) && line.trim()) return `<p>${line}</p>`;
-      return line;
-    }).join('\n');
+    .replace(/^#### (.+)$/gm, '<h4 style="color:var(--brown);margin:12px 0 4px;font-size:.95rem;">$1</h4>');
+
+  // Inline
+  html = html
+    .replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`(.+?)`/g,'<code style="background:var(--lgray);padding:1px 5px;border-radius:3px;font-size:.88em">$1</code>')
+    .replace(/^---$/gm,'<hr>');
+
+  // Ordered lists
+  html = html.replace(/((?:^\d+\. .+\n?)+)/gm, (block) => {
+    const items = block.trim().split('\n').map(l => l.replace(/^\d+\. /, ''));
+    return '<ol>' + items.map(i => `<li>${i}</li>`).join('') + '</ol>';
+  });
+
+  // Unordered lists
+  html = html.replace(/((?:^- .+\n?)+)/gm, (block) => {
+    const items = block.trim().split('\n').map(l => l.replace(/^- /, ''));
+    return '<ul>' + items.map(i => `<li>${i}</li>`).join('') + '</ul>';
+  });
+
+  // Italics in first line (subtitle)
+  html = html.replace(/^\*(.+)\*$/gm, '<p style="color:var(--gray);font-style:italic;font-size:.9rem">$1</p>');
+
+  // Paragraphs — wrap non-tagged lines
+  const lines = html.split('\n');
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) { out.push(''); continue; }
+    if (line.match(/^<(h[1-6]|ul|ol|li|table|tr|th|td|hr|p|div|code)/i)) { out.push(line); continue; }
+    out.push(`<p>${line}</p>`);
+  }
+
+  return out.join('\n');
 }
 
 // ══════════════════════════════════════════════════════
 // UTILS
 // ══════════════════════════════════════════════════════
 function copyMOP() {
-  const text = document.getElementById('mop-output').innerText;
-  navigator.clipboard.writeText(text).then(() => showToast('Nakopya na ang MOP! ✓'));
+  navigator.clipboard.writeText(document.getElementById('mop-output').innerText)
+    .then(() => showToast('Nakopya na ang MOP! ✓'));
 }
-
+function regenerate() {
+  document.getElementById('output-panel').classList.remove('visible');
+  document.getElementById('steps-wrap').style.display = 'block';
+  currentStep = 6;
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('step-6').classList.add('active');
+  updateProgress(); window.scrollTo({top:0,behavior:'smooth'});
+}
 function backToForm() {
   document.getElementById('output-panel').classList.remove('visible');
   document.getElementById('steps-wrap').style.display = 'block';
   document.getElementById('gen-btn').disabled = false;
-  document.getElementById('gen-btn').innerHTML = '🤖 I-generate ang Manual of Operations';
-  currentStep = 6;
+  document.getElementById('gen-btn').textContent = '🤖 I-generate ang Manual of Operations';
+  currentStep = 0;
   document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
-  document.getElementById('step-6').classList.add('active');
-  updateProgress();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('step-0').classList.add('active');
+  updateProgress(); window.scrollTo({top:0,behavior:'smooth'});
 }
-
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  t.textContent = msg; t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ══════════════════════════════════════════════════════
+// FACILITATOR SYSTEM
+// ══════════════════════════════════════════════════════
+const FAC_PASSWORD = 'SSF2026';
+const STORAGE_KEY  = 'ssf_mop_submissions';
+
+// ── Password modal ────────────────────────────────────
+function openFacPanel() {
+  document.getElementById('fac-pwd-input').value = '';
+  document.getElementById('pwd-error').style.display = 'none';
+  document.getElementById('pwd-modal').classList.add('open');
+  setTimeout(() => document.getElementById('fac-pwd-input').focus(), 100);
+}
+function closePwdModal() {
+  document.getElementById('pwd-modal').classList.remove('open');
+}
+function checkFacPwd() {
+  const val = document.getElementById('fac-pwd-input').value;
+  if (val === FAC_PASSWORD) {
+    closePwdModal();
+    showFacilitatorPanel();
+  } else {
+    document.getElementById('pwd-error').style.display = 'block';
+    document.getElementById('fac-pwd-input').value = '';
+    document.getElementById('fac-pwd-input').focus();
+  }
+}
+
+// ── Show facilitator panel ────────────────────────────
+function showFacilitatorPanel() {
+  renderSubmissions();
+  document.getElementById('fac-panel-overlay').classList.add('open');
+}
+function closeFacPanel() {
+  document.getElementById('fac-panel-overlay').classList.remove('open');
+}
+
+// ── Submit to facilitator ─────────────────────────────
+function submitToFacilitator() {
+  const data = collectData();
+  if (!data.project.name.trim()) {
+    showToast('Ilagay muna ang pangalan ng proyekto sa Step 1.'); return;
+  }
+
+  const submission = {
+    id:        Date.now(),
+    timestamp: new Date().toLocaleString('en-PH', { dateStyle:'medium', timeStyle:'short' }),
+    projectName: data.project.name,
+    language:    data.language,
+    prompt:      buildPrompt(data),
+    data:        data
+  };
+
+  const stored = getSubmissions();
+  stored.unshift(submission); // newest first
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+
+  // Show success modal
+  document.getElementById('submit-modal-name').textContent =
+    `"${data.project.name}" — ${data.language}`;
+  document.getElementById('submit-modal').classList.add('open');
+}
+
+// ── Get/save submissions ──────────────────────────────
+function getSubmissions() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function deleteSubmission(id) {
+  const updated = getSubmissions().filter(s => s.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  renderSubmissions();
+  showToast('Submission deleted.');
+}
+
+function clearAllSubmissions() {
+  if (!confirm('I-delete ang lahat ng submissions? Hindi na ito maibabalik.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderSubmissions();
+  showToast('Lahat ng submissions ay na-delete.');
+}
+
+// ── Render submissions list ───────────────────────────
+function renderSubmissions() {
+  const subs  = getSubmissions();
+  const list  = document.getElementById('submissions-list');
+  const badge = document.getElementById('sub-count-badge');
+  badge.textContent = `${subs.length} submission${subs.length !== 1 ? 's' : ''}`;
+
+  if (!subs.length) {
+    list.innerHTML = `
+      <div class="no-subs">
+        <div class="no-subs-icon">📭</div>
+        <p style="font-weight:600;margin-bottom:4px;">Wala pang submissions.</p>
+        <p style="font-size:.82rem;">Kapag nag-submit ang isang SSF group, lalabas dito ang kanilang data.</p>
+      </div>`;
+    return;
+  }
+
+  // Clear all button
+  list.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+    <button class="btn-del-sub" onclick="clearAllSubmissions()" style="border-color:var(--red);color:var(--red);">🗑 I-delete lahat</button>
+  </div>`;
+
+  subs.forEach((sub, idx) => {
+    const card = document.createElement('div');
+    card.className = 'sub-card';
+    card.innerHTML = `
+      <div class="sub-card-header">
+        <div>
+          <h4>${idx + 1}. ${sub.projectName}</h4>
+          <span>📅 ${sub.timestamp} &nbsp;|&nbsp; 🌐 ${sub.language}</span>
+        </div>
+        <span class="sub-badge">#${subs.length - idx}</span>
+      </div>
+      <div class="sub-card-body">
+        <div style="font-size:.8rem;color:var(--gray);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">
+          Ready-to-use Prompt — I-copy at i-paste sa Claude:
+        </div>
+        <div class="prompt-box" id="prompt-${sub.id}">${escapeHtml(sub.prompt)}</div>
+        <div class="sub-card-actions">
+          <button class="btn-copy-prompt" onclick="copyPrompt(${sub.id})">📋 Copy Prompt</button>
+          <button class="btn-copy-prompt" style="background:var(--blue);" onclick="copyFullData(${sub.id})">📊 Copy Raw Data (JSON)</button>
+          <button class="btn-del-sub" onclick="deleteSubmission(${sub.id})">🗑 I-delete</button>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function copyPrompt(id) {
+  const sub = getSubmissions().find(s => s.id === id);
+  if (!sub) return;
+  navigator.clipboard.writeText(sub.prompt)
+    .then(() => showToast(`✓ Prompt copied — "${sub.projectName}"`));
+}
+
+function copyFullData(id) {
+  const sub = getSubmissions().find(s => s.id === id);
+  if (!sub) return;
+  navigator.clipboard.writeText(JSON.stringify(sub.data, null, 2))
+    .then(() => showToast('✓ Raw JSON data copied.'));
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+// ══════════════════════════════════════════════════════
+const SAMPLE = {
+  project: {
+    name: 'Laya Aqua Farmers Cooperative',
+    brgy: 'Molugan', muni: 'Libona, Bukidnon',
+    dateEst: 'June 2021', type: 'Aquaculture / Fish Farming',
+    desc: 'Nagpapalaki kami ng tilapia at bangus sa aming fishpond dito sa Molugan. Nagbebenta kami sa palengke ng Libona at sa mga suki sa Manolo Fortich. Layunin namin na magbigay ng sariwang isda sa aming komunidad at mapabuti ang kabuhayan ng aming mga miyembro.'
+  },
+  members: { total: '18', female: '8', male: '10' },
+  officers: [
+    { pos: 'Presidente / President',    name: 'Renato B. Casimiro',  contact: '09171234567' },
+    { pos: 'Vice President',            name: 'Luz M. Dalupan',      contact: '09281234567' },
+    { pos: 'Sekretaryo / Secretary',    name: 'Grace T. Inting',     contact: '09091234567' },
+    { pos: 'Treasurer',                 name: 'Fernando A. Quiño',   contact: '09351234567' },
+    { pos: 'Auditor',                   name: 'Maribel C. Sabas',    contact: '09461234567' },
+  ],
+  meetingFreq:    ['Buwanan (Monthly)'],
+  decisionMethod: ['Majority vote (Botohanan)', 'Open discussion muna, tapos vote'],
+  decisionAuth:   ['Presidente', 'Board of Officers'],
+  decisionExtra:  'Kung may emergency, ang presidente ang nagdesisyon at ire-report sa susunod na meeting. Ang quorum ay kalahati ng lahat ng miyembro.',
+  activities:     ['Aquaculture (tilapia, bangus)'],
+  morning:        ['Pagpapakain ng isda/hayop', 'Inspeksyon ng taniman', 'Pagbibiyahe papunta sa fishpond'],
+  afternoon:      ['Pagrekord ng trabaho', 'Pagmamantini ng kagamitan', 'Koordinasyon sa ibang miyembro'],
+  weekly:         ['Pagbibilang ng imbentaryo', 'Koleksyon ng bayad/kita', 'Delivery sa mga buyer'],
+  schedExtra:     'Bawat dalawang buwan, nag-ha-harvest kami. Bago mag-harvest, sinusukat namin ang timbang ng isda. Sa panahon ng tag-ulan, binibigyan ng espesyal na atensyon ang drainage ng fishpond.',
+  equipment: [
+    { name: 'Water pump',       responsible: 'Fernando Quiño',   condition: 'Maayo / Good' },
+    { name: 'Feeding net',      responsible: 'Renato Casimiro',  condition: 'Katamtaman / Fair' },
+    { name: 'Weighing scale',   responsible: 'Grace Inting',     condition: 'Maayo / Good' },
+    { name: 'Motorized banca',  responsible: 'Renato Casimiro',  condition: 'Katamtaman / Fair' },
+    { name: 'Bamboo stakes',    responsible: 'Lahat ng miyembro',condition: 'Maayo / Good' },
+  ],
+  income: [
+    { src: 'Pagbaligya sa tilapia (live)', amt: '18000' },
+    { src: 'Pagbaligya sa bangus (live)',  amt: '12000' },
+    { src: 'Bayad ng miyembro (buwanan)',  amt: '1800'  },
+  ],
+  expenses: [
+    { type: 'Pagkain ng isda / Fish feeds', amt: '14000' },
+    { type: 'Kuryente / Electricity',       amt: '2200'  },
+    { type: 'Gasolina / Fuel',              amt: '1500'  },
+    { type: 'Suplay / Materials',           amt: '800'   },
+    { type: 'Pagpapaayos / Maintenance',    amt: '500'   },
+  ],
+  finMgmt:   ['May cash book / record book', 'May bank account ang kooperatibo', 'Dalawa ang pumipirma bago mag-withdraw', 'May resibo para sa lahat ng transaksyon'],
+  finExtra:  'Ang treasurer ay nag-re-report sa lahat ng miyembro bawat katapusan ng buwan. Mayroon kaming monthly financial statement na nakapost sa bulletin board.',
+  products: [
+    { name: 'Tilapia (buhay / live)',     price: '85'  },
+    { name: 'Bangus (buhay / live)',      price: '120' },
+    { name: 'Tilapia (linis / cleaned)', price: '100' },
+  ],
+  buyers:        ['Palengke / Public market', 'Mga suki (Regular buyers)', 'Restawran / Restaurants'],
+  unique:        ['Sariwa / Fresh daily', 'Locally grown / Galing dito', 'Mas mura kaysa sa palengke'],
+  mktPlan:       'Gusto naming mag-deliver direkta sa mga restawran sa Cagayan de Oro. Plano rin naming gumawa ng Facebook page para makaorder ang mga customers online at makaabot sa mas maraming buyer.',
+  commonProbs:   ['Kulang sa puhunan / Lack of capital', 'Epekto ng panahon / Weather problems', 'Mababang presyo ng produkto', 'Walang sapat na buyer / Limited market'],
+  problems: [
+    { prob: 'Pag-ulan ng malakas, nagbabaha ang fishpond at namamatay ang isda', tried: 'Naglagay ng riprap pero hindi pa sapat' },
+    { prob: 'Ang presyo sa palengke ay bumababa nang biglaan tuwing tag-pista', tried: 'Nagtry ng direct selling pero kulang pa ang buyers' },
+    { prob: 'Mahirap makakuha ng pautang para sa fish feeds at gamot sa isda',  tried: 'Nag-apply sa kooperatiba pero mabagal ang proseso' },
+  ],
+  dtiHelp:  ['Access sa loans / financing', 'Linkage sa mga buyer', 'Branding at packaging support', 'Technical training / skills'],
+  dtiExtra: 'Gusto namin ng training sa proper fish handling at cold storage para mas matagal mabuhay ang isda at mas matangkad ang presyo na aming makukuha.',
+  language: 'Cebuano'
+};
+
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = val;
+  el.classList.add('field-filled');
+  setTimeout(() => el.classList.remove('field-filled'), 700);
+}
+
+function selectChipsByText(containerId, targets) {
+  document.querySelectorAll(`#${containerId} .choice-chip`).forEach(chip => {
+    const chipText = chip.innerText.trim();
+    const match = targets.some(t => chipText.includes(t) || t.includes(chipText.replace(/[^\w\s]/g,'')));
+    if (match) chip.classList.add('selected');
+    else chip.classList.remove('selected');
+  });
+}
+
+function selectChecksByText(containerId, targets) {
+  document.querySelectorAll(`#${containerId} .check-item`).forEach(item => {
+    const val = item.querySelector('input')?.value || '';
+    const match = targets.some(t => val.includes(stripEmoji(t).trim()) || stripEmoji(t).trim().includes(stripEmoji(val).trim()));
+    if (match) { item.classList.add('checked'); if(item.querySelector('input')) item.querySelector('input').checked = true; }
+    else { item.classList.remove('checked'); if(item.querySelector('input')) item.querySelector('input').checked = false; }
+  });
+}
+
+async function fillSampleData() {
+  const btn = document.getElementById('btn-sample-small');
+  btn.textContent = '⏳ Loading...'; btn.disabled = true;
+
+  // ── STEP 0: PROJECT ──────────────────────────────────
+  setVal('proj-name',  SAMPLE.project.name);
+  setVal('proj-brgy',  SAMPLE.project.brgy);
+  setVal('proj-muni',  SAMPLE.project.muni);
+  setVal('proj-date',  SAMPLE.project.dateEst);
+  setVal('proj-type',  SAMPLE.project.type);
+  setVal('proj-desc',  SAMPLE.project.desc);
+
+  // ── STEP 1: ORGANIZATION ─────────────────────────────
+  setVal('mem-total',  SAMPLE.members.total);
+  setVal('mem-female', SAMPLE.members.female);
+  setVal('mem-male',   SAMPLE.members.male);
+
+  // Rebuild officers
+  document.getElementById('officers-container').innerHTML = '';
+  officerCount = 0;
+  SAMPLE.officers.forEach(o => {
+    addOfficer(o.pos);
+    const cards = document.querySelectorAll('.officer-card');
+    const last  = cards[cards.length - 1];
+    const ins   = last.querySelectorAll('input[type=text]');
+    if (ins[1]) { ins[1].value = o.name;    ins[1].classList.add('field-filled'); setTimeout(()=>ins[1].classList.remove('field-filled'),700); }
+    if (ins[2]) { ins[2].value = o.contact; ins[2].classList.add('field-filled'); setTimeout(()=>ins[2].classList.remove('field-filled'),700); }
+  });
+
+  selectChipsByText('meeting-freq',    SAMPLE.meetingFreq);
+  selectChipsByText('decision-method', SAMPLE.decisionMethod);
+  selectChipsByText('decision-authority', SAMPLE.decisionAuth);
+  setVal('decision-extra', SAMPLE.decisionExtra);
+
+  // ── STEP 2: OPERATIONS ───────────────────────────────
+  selectChecksByText('activity-checks', SAMPLE.activities);
+  selectChipsByText('morning-choices',   SAMPLE.morning);
+  selectChipsByText('afternoon-choices', SAMPLE.afternoon);
+  selectChipsByText('weekly-choices',    SAMPLE.weekly);
+  setVal('sched-extra', SAMPLE.schedExtra);
+
+  // Equipment rows
+  document.getElementById('equip-rows').innerHTML = '';
+  SAMPLE.equipment.forEach(e => {
+    addEquip();
+    const rows = document.querySelectorAll('#equip-rows .dyn-row');
+    const last = rows[rows.length-1];
+    const ins  = last.querySelectorAll('input');
+    const sel  = last.querySelector('select');
+    if (ins[0]) { ins[0].value = e.name;        ins[0].classList.add('field-filled'); setTimeout(()=>ins[0].classList.remove('field-filled'),700); }
+    if (ins[1]) { ins[1].value = e.responsible; ins[1].classList.add('field-filled'); setTimeout(()=>ins[1].classList.remove('field-filled'),700); }
+    if (sel)    sel.value = e.condition;
+  });
+
+  // ── STEP 3: FINANCES ─────────────────────────────────
+  document.getElementById('income-rows').innerHTML = '';
+  SAMPLE.income.forEach(i => addIncome(i.src, i.amt));
+  document.querySelectorAll('#income-rows input').forEach(el => { el.classList.add('field-filled'); setTimeout(()=>el.classList.remove('field-filled'),700); });
+
+  document.getElementById('expense-rows').innerHTML = '';
+  SAMPLE.expenses.forEach(e => addExpense(e.type, e.amt));
+  document.querySelectorAll('#expense-rows input').forEach(el => { el.classList.add('field-filled'); setTimeout(()=>el.classList.remove('field-filled'),700); });
+
+  selectChipsByText('fin-mgmt-choices', SAMPLE.finMgmt);
+  setVal('fin-extra', SAMPLE.finExtra);
+
+  // ── STEP 4: MARKETING ────────────────────────────────
+  document.getElementById('product-rows').innerHTML = '';
+  SAMPLE.products.forEach(p => addProduct());
+  const prows = document.querySelectorAll('#product-rows .dyn-row');
+  SAMPLE.products.forEach((p, i) => {
+    const ins = prows[i]?.querySelectorAll('input');
+    if (ins?.[0]) { ins[0].value = p.name;  ins[0].classList.add('field-filled'); setTimeout(()=>ins[0].classList.remove('field-filled'),700); }
+    if (ins?.[1]) { ins[1].value = p.price; ins[1].classList.add('field-filled'); setTimeout(()=>ins[1].classList.remove('field-filled'),700); }
+  });
+
+  selectChecksByText('buyer-checks',  SAMPLE.buyers);
+  selectChipsByText('unique-choices', SAMPLE.unique);
+  setVal('mkt-plan', SAMPLE.mktPlan);
+
+  // ── STEP 5: PROBLEMS ─────────────────────────────────
+  selectChecksByText('common-problems', SAMPLE.commonProbs);
+
+  document.getElementById('problem-rows').innerHTML = '';
+  SAMPLE.problems.forEach(p => {
+    addProblem();
+    const rows = document.querySelectorAll('.prob-row');
+    const last = rows[rows.length-1];
+    const ins  = last.querySelectorAll('input');
+    if (ins[0]) { ins[0].value = p.prob;  ins[0].classList.add('field-filled'); setTimeout(()=>ins[0].classList.remove('field-filled'),700); }
+    if (ins[1]) { ins[1].value = p.tried; ins[1].classList.add('field-filled'); setTimeout(()=>ins[1].classList.remove('field-filled'),700); }
+  });
+
+  selectChipsByText('dti-help-choices', SAMPLE.dtiHelp);
+  setVal('dti-extra', SAMPLE.dtiExtra);
+
+  // ── SET LANGUAGE ─────────────────────────────────────
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === SAMPLE.language);
+  });
+  selectedLang = SAMPLE.language;
+
+  // ── NAVIGATE TO STEP 0 & SHOW SUCCESS ────────────────
+  goToStep(0);
+  btn.textContent = '✓ Sample Data Loaded!';
+  btn.style.background = '#dcfce7'; btn.style.color = '#166534';
+  setTimeout(() => {
+    btn.textContent = '▶ I-load ang Sample Data';
+    btn.style.background = ''; btn.style.color = '';
+    btn.disabled = false;
+  }, 2500);
+
+  showToast('✅ Na-load na ang sample data! Pwede ka nang mag-next sa bawat step.');
+}
+
+function clearAllFields() {
+  // Text fields
+  ['proj-name','proj-brgy','proj-muni','proj-date','proj-desc',
+   'mem-total','mem-female','mem-male','decision-extra','sched-extra',
+   'fin-extra','mkt-plan','dti-extra'].forEach(id => setVal(id,''));
+
+  // Select
+  setVal('proj-type','');
+
+  // Officers — reset to defaults
+  document.getElementById('officers-container').innerHTML = '';
+  officerCount = 0;
+  ['Presidente / President','Vice President','Sekretaryo / Secretary','Treasurer','Auditor']
+    .forEach(pos => addOfficer(pos));
+
+  // All chips — deselect
+  document.querySelectorAll('.choice-chip.selected').forEach(c => c.classList.remove('selected'));
+
+  // All checkboxes — uncheck
+  document.querySelectorAll('.check-item').forEach(item => {
+    item.classList.remove('checked');
+    const cb = item.querySelector('input');
+    if (cb) cb.checked = false;
+  });
+
+  // Dynamic rows — reset to defaults
+  document.getElementById('equip-rows').innerHTML = '';
+  addEquip(); addEquip(); addEquip();
+
+  document.getElementById('income-rows').innerHTML = '';
+  addIncome('Pagbaligya sa produkto',''); addIncome('Suporta / Subsidyo','');
+
+  document.getElementById('expense-rows').innerHTML = '';
+  addExpense('Kuryente / Electricity',''); addExpense('Gasolina / Fuel',''); addExpense('Suplay / Materials','');
+
+  document.getElementById('product-rows').innerHTML = '';
+  addProduct(); addProduct();
+
+  document.getElementById('problem-rows').innerHTML = '';
+  addProblem(); addProblem();
+
+  // Language
+  document.querySelectorAll('.lang-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  selectedLang = 'Filipino';
+
+  goToStep(0);
+  showToast('🗑 Na-clear na ang lahat ng fields.');
+}
+if (typeof marked !== 'undefined') {
+  marked.setOptions({
+    breaks: true,
+    gfm: true,
+    tables: true
+  });
 }
 
 init();
